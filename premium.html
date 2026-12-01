@@ -9,30 +9,29 @@
 <script>
 (async()=>{const {sb,st,esc,fmtDate}=MS;await MS.ready;MS.header();const app=document.getElementById("app");
 
-const act=MS.isPremium();
+const act=MS.isPremium();let activePromoCode="";
 app.innerHTML=`<h1 class="ms-h1">Premium</h1><p class="ms-lead">Медицинские материалы выходят еженедельно и бесплатны для всех. Premium открывает дополнительные публикации в других разделах.</p>
 <div class="ms-plans">
 <section class="ms-plan"><h3>Бесплатно</h3><p style="color:var(--ms-muted);margin:0">Для всех читателей</p><ul><li>Все бесплатные материалы</li><li>Неограниченное чтение медицинских публикаций</li><li>Медицинский архив</li><li>Избранное</li></ul>${st.user?"":'<a class="ms-btn" href="login.html">Создать аккаунт</a>'}</section>
 <section class="ms-plan hi"><span class="ms-tag">Рекомендуем</span><h3>Premium</h3><p style="color:var(--ms-muted);margin:0">Новые материалы каждый день</p><ul><li>Всё из бесплатного тарифа</li><li>Дополнительные публикации во всех разделах</li><li>Весь Premium-архив</li><li>Новые Premium-материалы ежедневно</li></ul>${act?`<div class="ms-msg ok">Premium активен до ${fmtDate(st.premiumUntil)}</div>`:'<a class="ms-btn" href="#promo">Есть промокод?</a>'}
 <div style="margin-top:16px"><b style="display:block;margin-bottom:8px">Оплата звёздами Telegram</b><div class="ms-row"><button class="ms-btn primary" data-buy="10">10 дней · 50 ⭐</button><button class="ms-btn primary" data-buy="31">31 день · 150 ⭐</button></div><div id="sm" style="margin-top:12px"></div></div></section></div>
-<section class="ms-panel" id="promo" style="max-width:520px"><h2 style="margin-top:0">Промокод</h2><p class="ms-lead" style="margin-bottom:14px">Введите промокод, чтобы открыть Premium.</p><div id="pm"></div>
-<form id="pf" class="ms-row"><input id="pc" type="text" placeholder="Промокод" autocomplete="off" maxlength="64" style="flex:1;min-width:160px;font:inherit;padding:12px 14px;border:1px solid var(--ms-border);border-radius:12px;background:var(--ms-card);color:var(--ms-text);text-transform:uppercase"><button class="ms-btn primary">Активировать</button></form></section>`;
-document.getElementById("pf").addEventListener("submit",async e=>{e.preventDefault();
-if(!st.user){location.href=MS.loginUrl();return}
-const m=document.getElementById("pm"),b=e.target.querySelector("button");b.disabled=true;m.innerHTML="";
-try{const r=await MS.activatePromo(document.getElementById("pc").value);await MS.refresh();m.innerHTML=`<div class="ms-msg ok">Готово! Premium активен до ${esc(fmtDate(r.premium_until))}.</div>`}
-catch(err){m.innerHTML=`<div class="ms-msg err">${esc(err.message)}</div>`}finally{b.disabled=false}});
+<section class="ms-panel" id="promo" style="max-width:520px"><h2 style="margin-top:0">Промокод</h2><p class="ms-lead" style="margin-bottom:14px">Введите промокод, затем выберите срок Premium. Скидка применится при оплате.</p><div id="pm"></div>
+<form id="pf" class="ms-row"><input id="pc" type="text" placeholder="Промокод" autocomplete="off" maxlength="64" style="flex:1;min-width:160px;font:inherit;padding:12px 14px;border:1px solid var(--ms-border);border-radius:12px;background:var(--ms-card);color:var(--ms-text);text-transform:uppercase"><button class="ms-btn primary">Сохранить код</button></form></section>`;
+document.getElementById("pf").addEventListener("submit",e=>{e.preventDefault();activePromoCode=document.getElementById("pc").value.trim().toUpperCase();const m=document.getElementById("pm");if(!activePromoCode){m.innerHTML='<div class="ms-msg err">Введите промокод.</div>';return}m.innerHTML='<div class="ms-msg ok">Код сохранён. Выберите срок Premium — сервер проверит скидку при создании счёта.</div>';});
 
 const TG=window.Telegram&&Telegram.WebApp,inTG=!!(TG&&TG.initData);
 const BOT="https://t.me/moldavskayproslyshka_bot/k3Jd9xQ2mLp7Zt41",FN="https://bjyfhovdoxhxfsmspsia.supabase.co/functions/v1/create-premium-invoice";
 const sm=(t,k="ok")=>{document.getElementById("sm").innerHTML=`<div class="ms-msg ${k}">${esc(t)}</div>`};
 async function buy(days){
  if(!st.user){location.href=MS.loginUrl();return}
- if(!inTG){location.href=BOT+"?startapp=prem_"+days;return}
  sm("Создаём счёт…");
  try{
-  const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({days,access_token:st.session.access_token})});
-  const d=await r.json();if(!d.ok)throw new Error(d.error||"Ошибка");
+  const payload={days,access_token:st.session.access_token};if(activePromoCode)payload.promo_code=activePromoCode;
+  const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"Ошибка");
+  if(activePromoCode&&!d.quote)throw new Error("Сервер не подтвердил скидку. Счёт не открыт.");
+  if(d.quote)sm("Промокод "+d.quote.code+": скидка "+d.quote.discount_percent+"%. К оплате "+d.quote.final_stars+" ⭐.");
+  if(!inTG){location.href=d.link;return}
   TG.openInvoice(d.link,async status=>{
    if(status==="paid"){sm("Оплата прошла. Активируем Premium…");
     for(let i=0;i<10;i++){await new Promise(x=>setTimeout(x,1500));await MS.refresh();if(MS.isPremium()){sm("Premium активен до "+fmtDate(MS.st.premiumUntil)+".");return}}
