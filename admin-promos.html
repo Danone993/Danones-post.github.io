@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru" translate="no"><head><meta name="google" content="notranslate">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Промокоды — Молдавская прослушка</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="ms.css"><link rel="icon" type="image/png" href="favicon.png"></head>
+<body class="ms-page"><header id="ms-header"></header><main class="ms-wrap" id="app" aria-live="polite"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="ms.js"></script>
+<script>
+(async()=>{
+ const {sb,st,esc}=MS; await MS.ready; MS.header();
+ const app=document.getElementById("app");
+ const ENDPOINT=sb.supabaseUrl+"/functions/v1/admin-promos";
+ if(!st.user){location.replace(MS.loginUrl());return}
+ const request=async(method,body)=>{
+  const r=await fetch(ENDPOINT,{method,headers:{"Content-Type":"application/json","apikey":sb.supabaseKey,"Authorization":"Bearer "+st.session.access_token},...(body?{body:JSON.stringify(body)}:{})});
+  const d=await r.json().catch(()=>({ok:false,error:"Сервер вернул некорректный ответ."}));
+  if(!r.ok||!d.ok)throw new Error(d.error||"Ошибка запроса"); return d;
+ };
+ const localValue=iso=>{if(!iso)return"";const d=new Date(iso),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())};
+ const date=x=>x?new Date(x).toLocaleString("ru-RU",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"Без ограничения";
+ const now=()=>Date.now();
+ app.innerHTML=`<h1 class="ms-h1">Управление промокодами</h1>
+ <p class="ms-lead">Создание, лимиты и сроки действия скидочных кодов. Все ограничения дополнительно проверяются на сервере.</p>
+ <p><a class="ms-btn" href="admin-content.html">← Админка контента</a></p>
+ <div id="notice"></div>
+ <section class="ms-panel" style="max-width:760px;margin-bottom:24px">
+  <h2 style="margin-top:0">Создать промокод</h2>
+  <form id="create">
+   <div class="ms-row" style="align-items:end">
+    <div class="ms-field" style="flex:1;min-width:190px"><label for="code">Промокод</label><input id="code" maxlength="32" required pattern="[A-Za-z0-9_-]{3,32}" placeholder="Например, WINTER25" style="text-transform:uppercase"></div>
+    <button class="ms-btn" type="button" id="generate">Сгенерировать</button>
+   </div>
+   <div class="ms-row">
+    <div class="ms-field" style="flex:1;min-width:150px"><label for="percent">Скидка, %</label><input id="percent" type="number" min="1" max="90" value="25" required></div>
+    <div class="ms-field" style="flex:1;min-width:150px"><label for="peruser">Использований на аккаунт</label><input id="peruser" type="number" min="1" max="100" value="1" required></div>
+    <div class="ms-field" style="flex:1;min-width:150px"><label for="total">Всего использований</label><input id="total" type="number" min="1" placeholder="Без лимита"></div>
+   </div>
+   <div class="ms-row">
+    <div class="ms-field" style="flex:1;min-width:220px"><label for="starts">Начало действия</label><input id="starts" type="datetime-local"></div>
+    <div class="ms-field" style="flex:1;min-width:220px"><label for="expires">Деактивация</label><input id="expires" type="datetime-local"></div>
+   </div>
+   <p style="font-size:12px;color:var(--ms-muted);margin:0 0 14px">Пустой общий лимит означает отсутствие ограничения. Пустая дата начала — сейчас; пустая дата окончания — без срока. Доступные сроки Premium для применения кода: 10 и 31 день. Максимальная скидка — 90%, чтобы стоимость не становилась нулевой.</p>
+   <button class="ms-btn primary" id="save" type="submit">Создать промокод</button>
+  </form>
+ </section>
+ <div class="ms-row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Существующие промокоды</h2><button class="ms-btn" id="refresh">Обновить</button></div>
+ <div id="list" style="margin-top:12px">Загрузка…</div>`;
+ const $=id=>document.getElementById(id);
+ const notice=(message,type="ok")=>{$("notice").innerHTML=message?`<div class="ms-msg ${type}">${esc(message)}</div>`:""};
+ $("generate").onclick=()=>{$("code").value="MP-"+Math.random().toString(36).slice(2,8).toUpperCase()};
+ $("code").addEventListener("input",e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g,"")});
+ async function load(){
+  $("list").textContent="Загрузка…";
+  try{
+   const {promos}=await request("GET");
+   if(!promos.length){$("list").innerHTML='<div class="ms-empty">Промокодов пока нет.</div>';return}
+   $("list").innerHTML=`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px">
+    <thead><tr style="text-align:left;color:var(--ms-muted)"><th style="padding:9px 6px">Код</th><th>Скидка</th><th>На аккаунт</th><th>Всего</th><th>Использовано</th><th>Срок</th><th>Статус</th><th></th></tr></thead>
+    <tbody>${promos.map(p=>{
+     const status=!p.active?"Отключён":p.expires_at&&new Date(p.expires_at)<=now()?"Истёк":new Date(p.starts_at)>now()?"Ожидает":p.max_uses!==null&&p.uses_count>=p.max_uses?"Лимит исчерпан":"Активен";
+     const ended=status!=="Активен"&&status!=="Ожидает";
+     return `<tr style="border-top:1px solid var(--ms-border);vertical-align:top">
+      <td style="padding:11px 6px"><b>${esc(p.code)}</b></td><td>${p.discount_percent}%</td><td>${p.max_uses_per_user}</td>
+      <td>${p.max_uses===null?"∞":p.max_uses}</td><td>${p.uses_count}${p.max_uses!==null?" / "+p.max_uses:""}</td>
+      <td style="min-width:150px">с ${date(p.starts_at)}<br>до ${date(p.expires_at)}</td>
+      <td><span class="ms-tag">${status}</span></td>
+      <td><button class="ms-btn" data-toggle="${p.id}" data-active="${p.active}" ${ended&&p.active?"":" "}>${p.active?"Отключить":"Включить"}</button></td>
+     </tr>`;
+    }).join("")}</tbody></table></div>
+    <p style="font-size:12px;color:var(--ms-muted)">«Использовано» — успешно оплаченные активации. Временные брони счёта на 15 минут также резервируют место в общем лимите.</p>`;
+   $("list").querySelectorAll("[data-toggle]").forEach(b=>b.onclick=async()=>{
+    b.disabled=true;try{await request("PATCH",{id:b.dataset.toggle,active:b.dataset.active!=="true"});notice("Статус промокода обновлён.");await load()}catch(e){notice(e.message,"err");b.disabled=false}
+   });
+  }catch(e){$("list").textContent="Не удалось загрузить список: "+e.message}
+ }
+ $("create").onsubmit=async e=>{
+  e.preventDefault();const button=$("save");button.disabled=true;notice("");
+  try{
+   const starts=$("starts").value?new Date($("starts").value).toISOString():new Date().toISOString();
+   const expires=$("expires").value?new Date($("expires").value).toISOString():null;
+   const body={code:$("code").value.trim(),discount_percent:Number($("percent").value),max_uses_per_user:Number($("peruser").value),max_uses:$("total").value===""?null:Number($("total").value),starts_at:starts,expires_at:expires};
+   await request("POST",body);notice("Промокод создан.");$("create").reset();$("percent").value=25;$("peruser").value=1;await load();
+  }catch(err){notice(err.message,"err")}finally{button.disabled=false}
+ };
+ $("refresh").onclick=load;
+ await load();
+})();
+</script></body></html>
