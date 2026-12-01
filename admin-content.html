@@ -16,7 +16,7 @@ if(!st.user){location.replace(MS.loginUrl());return}
 const {data:isAdm}=await sb.rpc("is_admin");
 if(!isAdm){app.innerHTML='<div class="ms-empty"><p><b>Нет доступа</b></p><p>Эта страница только для администратора.</p></div>';return}
 let tab="a";
-app.innerHTML='<h1 class="ms-h1">Админка контента</h1><div class="ms-tabs" style="max-width:560px"><button id="ta" class="on">Публикации</button><button id="tc">Категории</button><button id="ts">Статистика</button></div><div id="note"></div><div id="view"></div>';
+app.innerHTML='<h1 class="ms-h1">Админка контента</h1><div class="ms-tabs" style="max-width:560px"><button id="ta" class="on">Публикации</button><button id="tc">Категории</button><button id="ts">Статистика</button></div><p><a class="ms-btn" href="admin-promos.html">🎟 Управление промокодами</a></p><div id="note"></div><div id="view"></div>';
 const v=document.getElementById("view");
 document.getElementById("ta").onclick=()=>{tab="a";sw();listA()};document.getElementById("tc").onclick=()=>{tab="c";sw();listC()};document.getElementById("ts").onclick=()=>{tab="s";sw();listS()};
 const sw=()=>{document.getElementById("ta").classList.toggle("on",tab==="a");document.getElementById("tc").classList.toggle("on",tab==="c");document.getElementById("ts").classList.toggle("on",tab==="s");note("")};
