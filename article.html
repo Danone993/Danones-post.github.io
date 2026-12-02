@@ -2,7 +2,7 @@
 <html lang="ru" translate="no"><head><meta name="google" content="notranslate">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Статья — Молдавская прослушка</title><link rel="stylesheet" href="ms.css?v=2"><link rel="icon" type="image/png" href="favicon.png"><style>
-.rating-box{max-width:720px;margin:26px auto 0;padding:16px 0;border-top:1px dashed var(--ms-border);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px}
+tg-emoji{display:inline-block;vertical-align:-.16em;font-size:1.2em;line-height:1;white-space:nowrap}.rating-box{max-width:720px;margin:26px auto 0;padding:16px 0;border-top:1px dashed var(--ms-border);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px}
 .rating-info{min-width:190px}.rating-title{color:var(--ms-text);font-size:14px;font-weight:800}
 .rating-summary{margin-top:2px;color:var(--ms-muted);font-size:13px}
 .rating-stars{display:inline-flex;align-items:center;gap:2px}
@@ -31,7 +31,7 @@ if(LG){try{const [r,m]=await Promise.all([fetch("posts/"+LG[1]+".html"),sb.from(
 if(!d)try{d=await MS.fetchArticle(slug)}catch(e){app.innerHTML=`<div class="ms-empty"><p><b>${e.status===404?"Материал не найден":"Не удалось загрузить материал"}</b></p><a class="ms-btn" href="category.html">Ко всем публикациям</a></div>`;return}
 const a=d.article,cat=a.categories||{};MS.noteRead(slug,cat.slug);document.title=(a.seo_title||a.title)+" — Молдавская прослушка";
 const md=document.querySelector('meta[name=description]')||document.head.appendChild(Object.assign(document.createElement("meta"),{name:"description"}));md.content=a.seo_description||a.subtitle||"";
-const clean=h=>DOMPurify.sanitize(h||"",{ADD_TAGS:["video"],ADD_ATTR:["autoplay","loop","muted","playsinline","target"]});
+const clean=h=>DOMPurify.sanitize(h||"",{ADD_TAGS:["video","tg-emoji"],ADD_ATTR:["autoplay","loop","muted","playsinline","target","emoji-id"]});
 let bodyHTML=d.locked?clean(a.preview_html):clean(d.body_html);
 const gate=d.locked?`<div class="ms-gate"><div class="ms-panel" style="text-align:center;margin-top:-30px;position:relative"><span class="ms-tag prem">★ Premium</span><h2 style="margin:12px 0 6px">Продолжение — для Premium-читателей</h2><p class="ms-lead" style="margin:0 auto 16px">${st.user?"Активируйте Premium, чтобы читать полный текст.":"Войдите или создайте аккаунт, затем откройте Premium."}</p><div class="ms-row" style="justify-content:center">${st.user?"":`<a class="ms-btn" href="${MS.loginUrl()}">Войти</a>`}<a class="ms-btn primary" href="premium.html">Открыть Premium</a></div></div></div>`:"";
 app.innerHTML=`<article><div style="max-width:720px;margin:0 auto 22px"><div class="ms-row" style="margin-bottom:10px"><a class="ms-tag" style="text-decoration:none" href="category.html?c=${encodeURIComponent(cat.slug||"")}">${esc(cat.name||"")}</a><span class="ms-tag${a.access==="premium"?" prem":""}">${a.access==="premium"?"★ Premium":"Бесплатно"}</span><span style="color:var(--ms-muted);font-size:13px">${esc(fmtDate(a.published_at))}</span><span style="margin-left:auto;position:relative;width:38px;height:38px;display:inline-block">${MS.bookmarkBtn(a.id).replace('class="ms-bm','style="top:0;right:0" class="ms-bm')}</span></div>
