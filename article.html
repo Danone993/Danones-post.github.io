@@ -72,7 +72,7 @@ if(ratingBox){
     const {Authorization,...rest}=h;
     try{const retry=await fetch(url,{...options,headers:rest,signal:controller.signal});if(retry.ok)response=retry}catch(_){}
    }
-   if(!response.ok){let detail="";try{detail=(await response.clone().text()).slice(0,100)}catch(_){}throw new Error("HTTP "+response.status+(detail?" "+detail:""))}
+   if(!response.ok&&response.status!==409){let detail="";try{detail=(await response.clone().text()).slice(0,100)}catch(_){}throw new Error("HTTP "+response.status+(detail?" "+detail:""))}
    return response;
   }finally{clearTimeout(timer)}
  };
