@@ -1,7 +1,19 @@
 <!DOCTYPE html>
 <html lang="ru" translate="no"><head><meta name="google" content="notranslate">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Статья — Молдавская прослушка</title><link rel="stylesheet" href="ms.css?v=2"><link rel="icon" type="image/png" href="favicon.png"></head>
+<title>Статья — Молдавская прослушка</title><link rel="stylesheet" href="ms.css?v=2"><link rel="icon" type="image/png" href="favicon.png"><style>
+.rating-box{max-width:720px;margin:26px auto 0;padding:16px 0;border-top:1px dashed var(--ms-border);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px}
+.rating-info{min-width:190px}.rating-title{color:var(--ms-text);font-size:14px;font-weight:800}
+.rating-summary{margin-top:2px;color:var(--ms-muted);font-size:13px}
+.rating-stars{display:inline-flex;align-items:center;gap:2px}
+.rating-star{width:36px;height:36px;padding:0;border:0;border-radius:8px;background:transparent;color:#b8bec8;font-size:25px;line-height:1;cursor:pointer;transition:transform .16s ease,color .16s ease,background-color .16s ease}
+.rating-star:hover,.rating-star:focus-visible{color:var(--ms-accent);background:rgba(250,84,28,.08);transform:translateY(-1px);outline:none}
+.rating-star.active{color:var(--ms-accent)}.rating-star:disabled{cursor:default;opacity:.72}
+.rating-box.voted .rating-star{cursor:default}
+.rating-status{flex-basis:100%;color:var(--ms-muted);font-size:12px;min-height:18px}
+@media(max-width:600px){.rating-box{align-items:flex-start}.rating-stars{width:100%;justify-content:flex-start}.rating-star{width:42px;height:42px}}
+@media(prefers-reduced-motion:reduce){.rating-star{transition:none}}
+</style></head>
 <body class="ms-page"><header id="ms-header"></header><main class="ms-wrap" id="app" aria-live="polite"></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
@@ -25,10 +37,79 @@ const gate=d.locked?`<div class="ms-gate"><div class="ms-panel" style="text-alig
 app.innerHTML=`<article><div style="max-width:720px;margin:0 auto 22px"><div class="ms-row" style="margin-bottom:10px"><a class="ms-tag" style="text-decoration:none" href="category.html?c=${encodeURIComponent(cat.slug||"")}">${esc(cat.name||"")}</a><span class="ms-tag${a.access==="premium"?" prem":""}">${a.access==="premium"?"★ Premium":"Бесплатно"}</span><span style="color:var(--ms-muted);font-size:13px">${esc(fmtDate(a.published_at))}</span><span style="margin-left:auto;position:relative;width:38px;height:38px;display:inline-block">${MS.bookmarkBtn(a.id).replace('class="ms-bm','style="top:0;right:0" class="ms-bm')}</span></div>
 <h1 class="ms-h1">${esc(a.title)}</h1>${a.subtitle?`<p class="ms-lead" style="margin:0">${esc(a.subtitle)}</p>`:""}</div>
 ${a.cover_url?`<img class="ms-cover" style="max-width:960px;margin:0 auto 28px;border-radius:22px;aspect-ratio:16/9" src="${esc(a.cover_url)}" alt="${esc(a.cover_alt||"")}">`:""}
-<div id="toc"></div><div class="ms-prose${d.locked?" ms-fade":""}" id="body">${bodyHTML}</div>${gate}</article><section id="rel" style="margin-top:50px"></section>`;
+<div id="toc"></div><div class="ms-prose${d.locked?" ms-fade":""}" id="body">${bodyHTML}</div>${gate}</article><section class="rating-box" id="articleRating" data-rating-post-id="${esc((a.published_at||"").slice(0,10)||a.slug)}" aria-label="Оценка публикации"><div class="rating-info"><div class="rating-title">Оценить пост</div><div class="rating-summary">Проверяем оценки…</div></div><div class="rating-stars" role="group" aria-label="Оценка от 1 до 5">${[1,2,3,4,5].map(n=>`<button class="rating-star" type="button" data-rating="${n}" aria-label="${n} из 5">★</button>`).join("")}</div><div class="rating-status" aria-live="polite">Один голос с одного браузера</div></section><section id="rel" style="margin-top:50px"></section>`;
 if(a.cover_url){document.querySelectorAll("#body img").forEach(i=>{if(i.getAttribute("src")===a.cover_url){const f=i.closest("figure");(f||i).remove()}})}
 const hs=[...document.querySelectorAll("#body h2")];
 if(!d.locked&&hs.length>=3){hs.forEach((h,i)=>h.id="s"+i);document.getElementById("toc").innerHTML=`<nav class="ms-toc" aria-label="Содержание"><b>В этом материале</b>${hs.map((h,i)=>`<a href="#s${i}">${esc(h.textContent)}</a>`).join("")}</nav>`}
+
+// Общая система оценок публикаций — использует ту же таблицу post_ratings,
+// visitor ID и формат post_id, что и виджет на главной странице.
+const ratingBox=document.getElementById("articleRating");
+if(ratingBox){
+ const SUPABASE_URL="https://bjyfhovdoxhxfsmspsia.supabase.co";
+ const SUPABASE_KEY="sb_publishable_RKgkQcjeAkju2ed-ppJolw_XjkS6hct";
+ const REST=SUPABASE_URL+"/rest/v1";
+ const ratingHeaders={apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,Accept:"application/json"};
+ const mem={};
+ const store={
+  get(k){try{return localStorage.getItem(k)}catch(_){return k in mem?mem[k]:null}},
+  set(k,v){try{localStorage.setItem(k,String(v))}catch(_){mem[k]=String(v)}},
+  remove(k){try{localStorage.removeItem(k)}catch(_){delete mem[k]}}
+ };
+ const visitorId=()=>{
+  const key="mp_rating_visitor_id";let id=store.get(key);
+  if(!id){id=window.crypto?.randomUUID?window.crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)+"-"+Math.random().toString(36).slice(2);store.set(key,id)}
+  return id;
+ };
+ const votedKey=id=>"mp_rating_voted_"+id;
+ const postId=ratingBox.dataset.ratingPostId;
+ const fetchRating=async(url,options={})=>{
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
+  try{
+   let response=await fetch(url,{...options,signal:controller.signal});
+   const h=options.headers||{};
+   if((response.status===401||response.status===403)&&h.Authorization&&String(h.apikey||"").startsWith("sb_")){
+    const {Authorization,...rest}=h;
+    try{const retry=await fetch(url,{...options,headers:rest,signal:controller.signal});if(retry.ok)response=retry}catch(_){}
+   }
+   if(!response.ok){let detail="";try{detail=(await response.clone().text()).slice(0,100)}catch(_){}throw new Error("HTTP "+response.status+(detail?" "+detail:""))}
+   return response;
+  }finally{clearTimeout(timer)}
+ };
+ const summary=ratingBox.querySelector(".rating-summary"),status=ratingBox.querySelector(".rating-status");
+ const stars=[...ratingBox.querySelectorAll(".rating-star")];
+ const renderSummary=rows=>{
+  const count=rows.length,average=count?rows.reduce((sum,row)=>sum+Number(row.rating||0),0)/count:0;
+  summary.textContent=count?average.toFixed(1).replace(".",",")+" / 5 · "+count+" "+(count===1?"голос":count<5?"голоса":"голосов"):"Пока нет оценок";
+ };
+ const loadRating=async()=>{
+  status.textContent=store.get(votedKey(postId))?"Вы уже оценили эту публикацию.":"Один голос с одного браузера";
+  try{
+   const params=new URLSearchParams({select:"rating,visitor_id",post_id:"eq."+postId});
+   const response=await fetchRating(REST+"/post_ratings?"+params,{headers:ratingHeaders,cache:"no-store"});
+   const rows=await response.json();renderSummary(Array.isArray(rows)?rows:[]);
+   const own=rows.find(row=>row.visitor_id===visitorId()),voted=!!own;
+   if(voted)store.set(votedKey(postId),own.rating);else store.remove(votedKey(postId));
+   ratingBox.classList.toggle("voted",voted);
+   stars.forEach(button=>{const selected=Number(button.dataset.rating);button.disabled=voted;button.classList.toggle("active",voted&&selected===Number(own?.rating))});
+   status.textContent=voted?"Вы уже оценили эту публикацию.":"Один голос с одного браузера";
+  }catch(error){summary.textContent="Оценки временно недоступны";status.textContent="Не удалось загрузить оценки. "+(error.name==="AbortError"?"Превышено время ожидания.":"");console.warn("Article rating load:",error)}
+ };
+ stars.forEach(button=>button.addEventListener("click",async()=>{
+  if(button.disabled||store.get(votedKey(postId)))return;
+  const rating=Number(button.dataset.rating);if(!Number.isInteger(rating)||rating<1||rating>5)return;
+  stars.forEach(b=>{b.disabled=true;b.classList.toggle("active",Number(b.dataset.rating)===rating)});
+  status.textContent="Сохраняем оценку…";
+  try{
+   const response=await fetchRating(REST+"/post_ratings",{method:"POST",headers:{...ratingHeaders,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({post_id:postId,rating,visitor_id:visitorId()})});
+   if(response.status===409){await loadRating();return}
+   store.set(votedKey(postId),rating);status.textContent="Спасибо за оценку!";
+   await loadRating();
+  }catch(error){stars.forEach(b=>{b.disabled=false;b.classList.remove("active")});status.textContent="Не удалось сохранить оценку. Попробуйте ещё раз.";console.warn("Article rating submit:",error)}
+ }));
+ loadRating();
+}
+
 const cats=await MS.categories(),c=cats.find(x=>x.slug===cat.slug);
 if(c){const {data:rel}=await sb.from("articles").select("id,slug,title,subtitle,cover_url,cover_alt,access,source_url,published_at,categories(slug,name)").eq("category_id",c.id).neq("slug",a.slug).order("published_at",{ascending:false}).limit(3);
  if(rel&&rel.length)document.getElementById("rel").innerHTML=`<h2>Похожие публикации</h2><div class="ms-grid">${rel.map(MS.cardHTML).join("")}</div>`}
