@@ -68,7 +68,7 @@ async function formA(id){
  const escHTML=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
  const packStoreKey="mp_tg_custom_emoji_packs_v1";
  const getSavedPacks=()=>{try{return JSON.parse(localStorage.getItem(packStoreKey)||"[]").filter(x=>typeof x==="string")}catch(_){return []}};
- const savePacks=()=>{try{localStorage.setItem(packStoreKey,JSON.stringify(customEmojiPacks.map(x=>x.name).slice(0,30))}catch(_){}};
+  const savePacks=()=>{try{localStorage.setItem(packStoreKey,JSON.stringify(customEmojiPacks.map(x=>x.name).slice(0,30)))}catch(_){}};
  const setNameFromInput=value=>{let s=String(value||"").trim();if(!s)return "";s=s.replace(/^https?:\/\/(www\.)?t\.me\//i,"").replace(/^@/,"").replace(/^addemoji\//i,"").split(/[/?#]/)[0];return /^[A-Za-z0-9_]{1,64}$/.test(s)?s:""};
  const drawEmojiPacks=()=>{$("tgEmojiPacks").innerHTML=customEmojiPacks.map((p,i)=>'<button type="button" data-pack="'+i+'" class="'+(i===0?"on":"")+'">'+escHTML(p.title||p.name)+' ('+p.stickers.length+')</button>').join("")||'<span class="tg-emoji-note">Пока нет добавленных наборов</span>'};
  const drawCustomEmoji=()=>{
@@ -97,6 +97,9 @@ async function formA(id){
  const savedEmojiPacks=getSavedPacks();
  if(savedEmojiPacks.length){for(const name of savedEmojiPacks.slice(0,8)){try{const {data,error}=await sb.functions.invoke("telegram-emoji-catalog",{body:{set_name:name}});if(!error&&data?.ok)customEmojiPacks.push({name:data.name,title:data.title,stickers:data.stickers||[]})}catch(_){}}if(customEmojiPacks.length){customEmojiItems=customEmojiPacks[0].stickers.map(x=>({...x,set_name:customEmojiPacks[0].name,set_title:customEmojiPacks[0].title}));drawEmojiPacks();drawCustomEmoji()}}
 
+ $("ins").onclick=()=>$("insf").click();
+ $("insf").onchange=async()=>{const file=$("insf").files[0];if(!file)return;const alt=prompt("Описание фото (можно оставить пустым)")||"";$("inss").textContent="Загрузка…";
+ const path="body-"+Date.now()+"-"+slugify(file.name.replace(/\\.[^.]+$/,""))+"."+(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
  const up=await sb.storage.from("covers").upload(path,file,{contentType:file.type});if(up.error){$("inss").textContent="";return note("Не удалось загрузить фото: "+up.error.message,"err")}
  const url=sb.storage.from("covers").getPublicUrl(path).data.publicUrl;insertHTML('<p><img src="'+url+'" alt="'+alt.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'"></p>');$("insf").value="";$("inss").textContent="Фото вставлено в редактор"};
  f.onsubmit=async e=>{e.preventDefault();syncBody();const btn=f.querySelector("button");btn.disabled=true;note("");
