@@ -12,11 +12,13 @@
     var mq = window.matchMedia("(max-width:700px)");
     function paintAcc() {
       var small = mq.matches;
-      acc.textContent = small ? (acc.dataset.i || "👤") : (acc.dataset.t || "Войти");
+      acc.textContent = small ? "👤" : (acc.dataset.t || "Войти");
+      acc.setAttribute("aria-label", acc.dataset.t || "Войти");
+      acc.title = acc.dataset.t || "Войти";
       acc.style.cssText = "text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;" +
-        (small ? "width:42px;height:42px;min-height:42px;padding:0;flex:0 0 42px;font-size:19px;line-height:1;" : "");
+        (small ? "width:42px;height:42px;min-width:42px;min-height:42px;padding:0;flex:0 0 42px;font-size:20px;line-height:1;overflow:hidden;" : "");
     }
-    function setAcc(t, i) { acc.dataset.t = t; acc.dataset.i = i; acc.setAttribute("aria-label", t); paintAcc(); }
+    function setAcc(t, i) { acc.dataset.t = t; acc.dataset.i = i; acc.setAttribute("aria-label", t); acc.title = t; paintAcc(); }
     if (mq.addEventListener) mq.addEventListener("change", paintAcc);
     acc.className = "theme-button"; acc.id = "ms-acc"; acc.href = "login.html"; setAcc("Войти", "👤"); 
     box.insertBefore(acc, box.firstChild); box.insertBefore(menu, box.firstChild);
