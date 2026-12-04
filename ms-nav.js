@@ -10,20 +10,21 @@
     menu.type = "button"; menu.className = "theme-button"; menu.id = "ms-menu"; menu.setAttribute("aria-label", "Открыть меню разделов"); menu.setAttribute("aria-expanded", "false"); menu.textContent = "☰";
     var acc = document.createElement("a");
     var mq = window.matchMedia("(max-width:700px)");
+    acc.innerHTML = '<span class="ms-acc-label">Войти</span><svg class="ms-acc-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.7-3.6 3.2-5.5 7.2-5.5"></path><path d="M12 14.5c4 0 6.5 1.9 7.2 5.5"></path></svg>';
     function paintAcc() {
-      var small = mq.matches;
-      acc.textContent = small ? "👤" : (acc.dataset.t || "Войти");
+      var label = acc.querySelector(".ms-acc-label");
+      if (label) label.textContent = acc.dataset.t || "Войти";
       acc.setAttribute("aria-label", acc.dataset.t || "Войти");
       acc.title = acc.dataset.t || "Войти";
-      acc.style.cssText = "text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;" +
-        (small ? "width:42px;height:42px;min-width:42px;min-height:42px;padding:0;flex:0 0 42px;font-size:20px;line-height:1;overflow:hidden;" : "");
+      acc.classList.toggle("ms-acc-compact", mq.matches);
     }
-    function setAcc(t, i) { acc.dataset.t = t; acc.dataset.i = i; acc.setAttribute("aria-label", t); acc.title = t; paintAcc(); }
+    function setAcc(t) { acc.dataset.t = t; paintAcc(); }
     if (mq.addEventListener) mq.addEventListener("change", paintAcc);
-    acc.className = "theme-button"; acc.id = "ms-acc"; acc.href = "login.html"; setAcc("Войти", "👤"); 
+    acc.className = "theme-button"; acc.id = "ms-acc"; acc.href = "login.html"; setAcc("Войти"); 
+    var previous = document.getElementById("ms-acc"); if (previous) previous.remove();
     box.insertBefore(acc, box.firstChild); box.insertBefore(menu, box.firstChild);
     menu.addEventListener("click", function () { menu.setAttribute("aria-expanded", "true"); MS.openDrawer(); });
-    MS.ready.then(function (st) { if (st.user) { acc.href = "account.html"; setAcc(MS.isPremium() ? "★ Кабинет" : "Кабинет", MS.isPremium() ? "★" : "👤"); } });
+    MS.ready.then(function (st) { if (st.user) { acc.href = "account.html"; setAcc("Кабинет"); } });
   }
   function boot() { load(CDN, function () { load("ms.js", start); }); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
