@@ -14,6 +14,33 @@ tg-emoji{display:inline-block;vertical-align:-.16em;font-size:1.2em;line-height:
 .rating-status{flex-basis:100%;color:var(--ms-muted);font-size:12px;min-height:18px}
 @media(max-width:520px){.mp-timeline{padding:15px}.mp-timeline ol:before{left:66px}.mp-timeline li{grid-template-columns:52px 1fr;gap:25px}.mp-timeline li:before{left:61px}}
 @media(max-width:600px){.rating-box{align-items:flex-start}.rating-stars{width:100%;justify-content:flex-start}.rating-star{width:42px;height:42px}}
+
+.comments-wrap{max-width:640px;margin:34px auto 0;padding:22px;border:1px solid var(--ms-border);border-radius:20px;background:var(--ms-card);box-sizing:border-box}
+.comments-head{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.comments-head h2{font-size:clamp(21px,3vw,27px);line-height:1.2;margin:0}
+.comments-count{font-size:12px;color:var(--ms-muted);border:1px solid var(--ms-border);border-radius:999px;padding:4px 9px}
+.comments-intro{margin:0 0 16px;color:var(--ms-muted);font-size:13px;line-height:1.5}
+.comment-composer{display:grid;gap:10px;margin-bottom:20px}
+.comment-composer textarea{width:100%;min-height:104px;resize:vertical;box-sizing:border-box;padding:13px 14px;border:1px solid var(--ms-border);border-radius:13px;background:var(--ms-bg,#17191d);color:var(--ms-text);font:inherit;font-size:14px;line-height:1.55;outline:none}
+.comment-composer textarea:focus{border-color:var(--ms-accent);box-shadow:0 0 0 3px rgba(250,84,28,.12)}
+.comment-composer textarea::placeholder{color:var(--ms-muted)}
+.comment-compose-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.comment-counter,.comment-feedback{font-size:12px;color:var(--ms-muted)}
+.comment-feedback{min-height:16px}
+.comment-list{display:grid;gap:12px}
+.comment-item{padding:14px 0;border-top:1px solid var(--ms-border)}
+.comment-item:first-child{border-top:0;padding-top:0}
+.comment-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:7px}
+.comment-author{font-size:14px;font-weight:700}
+.comment-date{font-size:11px;color:var(--ms-muted)}
+.comment-content{font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.comment-delete{margin-left:auto;border:0;background:transparent;color:var(--ms-muted);font:inherit;font-size:12px;cursor:pointer;padding:4px 0}
+.comment-delete:hover{color:var(--ms-accent)}
+.comment-empty{padding:12px 0;color:var(--ms-muted);font-size:13px}
+.comment-login{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid var(--ms-border);border-radius:13px;margin-bottom:18px}
+.comment-login p{margin:0;color:var(--ms-muted);font-size:13px}
+@media(max-width:600px){.comments-wrap{padding:17px;border-radius:17px;margin-top:28px}.comment-compose-bottom{align-items:flex-start;flex-direction:column}.comment-compose-bottom .ms-btn{width:100%;justify-content:center}.comment-login{align-items:flex-start;flex-direction:column}}
+
 @media(prefers-reduced-motion:reduce){.rating-star{transition:none}}
 </style></head>
 <body class="ms-page"><div id="mpReadProgress" aria-hidden="true"><span></span></div><header id="ms-header"></header><main class="ms-wrap" id="app" aria-live="polite"></main>
@@ -39,7 +66,7 @@ const gate=d.locked?`<div class="ms-gate"><div class="ms-panel" style="text-alig
 app.innerHTML=`<article><div style="max-width:720px;margin:0 auto 22px"><div class="ms-row" style="margin-bottom:10px"><a class="ms-tag" style="text-decoration:none" href="category.html?c=${encodeURIComponent(cat.slug||"")}">${esc(cat.name||"")}</a><span class="ms-tag${a.access==="premium"?" prem":""}">${a.access==="premium"?"★ Premium":"Бесплатно"}</span><span style="color:var(--ms-muted);font-size:13px">${esc(fmtDate(a.published_at))}</span><span style="margin-left:auto;position:relative;width:38px;height:38px;display:inline-block">${MS.bookmarkBtn(a.id).replace('class="ms-bm','style="top:0;right:0" class="ms-bm')}</span></div>
 <h1 class="ms-h1">${esc(a.title)}</h1>${a.subtitle?`<p class="ms-lead" style="margin:0">${esc(a.subtitle)}</p>`:""}</div>
 ${a.cover_url?`<img class="ms-cover" style="max-width:960px;margin:0 auto 28px;border-radius:22px;aspect-ratio:16/9" src="${esc(a.cover_url)}" alt="${esc(a.cover_alt||"")}">`:""}
-<div class="mp-reading-tools"><button type="button" id="mpSpeak">🔊 Озвучить</button><button type="button" id="mpStopSpeak" disabled>■ Остановить</button><span class="mp-reading-status" id="mpReadStatus">Прогресс чтения: 0%</span></div><div id="toc"></div><div class="ms-prose${d.locked?" ms-fade":""}" id="body">${bodyHTML}</div>${gate}</article><section class="rating-box" id="articleRating" data-rating-post-id="${esc((a.published_at||"").slice(0,10)||a.slug)}" aria-label="Оценка публикации"><div class="rating-info"><div class="rating-title">Оценить пост</div><div class="rating-summary">Проверяем оценки…</div></div><div class="rating-stars" role="group" aria-label="Оценка от 1 до 5">${[1,2,3,4,5].map(n=>`<button class="rating-star" type="button" data-rating="${n}" aria-label="${n} из 5">★</button>`).join("")}</div><div class="rating-status" aria-live="polite">Один голос с одного браузера</div></section><section id="rel" style="margin-top:50px"></section>`;
+<div class="mp-reading-tools"><button type="button" id="mpSpeak">🔊 Озвучить</button><button type="button" id="mpStopSpeak" disabled>■ Остановить</button><span class="mp-reading-status" id="mpReadStatus">Прогресс чтения: 0%</span></div><div id="toc"></div><div class="ms-prose${d.locked?" ms-fade":""}" id="body">${bodyHTML}</div>${gate}</article><section class="rating-box" id="articleRating" data-rating-post-id="${esc((a.published_at||"").slice(0,10)||a.slug)}" aria-label="Оценка публикации"><div class="rating-info"><div class="rating-title">Оценить пост</div><div class="rating-summary">Проверяем оценки…</div></div><div class="rating-stars" role="group" aria-label="Оценка от 1 до 5">${[1,2,3,4,5].map(n=>`<button class="rating-star" type="button" data-rating="${n}" aria-label="${n} из 5">★</button>`).join("")}</div><div class="rating-status" aria-live="polite">Один голос с одного браузера</div></section><section class="comments-wrap" id="articleComments" aria-label="Комментарии к публикации"><div class="comments-head"><h2>Комментарии</h2><span class="comments-count" id="commentsCount">0</span></div><p class="comments-intro">Обсудите материал или поясните свою оценку. Пожалуйста, сохраняйте уважительный тон.</p><div id="commentComposer"></div><div class="comment-list" id="commentsList"><div class="comment-empty">Загружаем комментарии…</div></div></section><section id="rel" style="margin-top:50px"></section>`;
 
 // Прогресс чтения, озвучивание и интерактивные мини-тесты.
 const readBody=document.getElementById("body"),progressFill=document.querySelector("#mpReadProgress span"),readStatus=document.getElementById("mpReadStatus");
@@ -138,6 +165,60 @@ if(ratingBox){
   }catch(error){stars.forEach(b=>{b.disabled=false;b.classList.remove("active");b.setAttribute("aria-pressed","false")});status.textContent="Не удалось сохранить оценку. Попробуйте ещё раз.";console.warn("Article rating submit:",error)}
  }));
  loadRating();
+}
+
+
+// Комментарии к публикации. Чтение открыто всем, отправка — только после входа.
+const commentsRoot=document.getElementById("articleComments");
+if(commentsRoot){
+ const composer=document.getElementById("commentComposer");
+ const list=document.getElementById("commentsList");
+ const count=document.getElementById("commentsCount");
+ const loginNext=encodeURIComponent(location.pathname+location.search+location.hash);
+ const dateLabel=value=>{try{return new Date(value).toLocaleString("ru-RU",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}catch(_){return ""}};
+ const feedback=(message)=>{const node=document.getElementById("commentFeedback");if(node)node.textContent=message||""};
+ if(st.user){
+  composer.innerHTML='<form class="comment-composer" id="commentForm"><textarea id="commentInput" maxlength="2000" placeholder="Напишите комментарий…" aria-label="Текст комментария" required></textarea><div class="comment-compose-bottom"><span class="comment-counter" id="commentCounter">0 / 2000</span><button class="ms-btn primary" id="commentSubmit" type="submit">Опубликовать</button></div><div class="comment-feedback" id="commentFeedback" aria-live="polite"></div></form>';
+  const input=document.getElementById("commentInput"),counter=document.getElementById("commentCounter"),form=document.getElementById("commentForm"),submit=document.getElementById("commentSubmit");
+  input.addEventListener("input",()=>{counter.textContent=input.value.length+" / 2000"});
+  form.addEventListener("submit",async event=>{
+   event.preventDefault();
+   const content=input.value.trim();
+   if(!content){feedback("Введите текст комментария.");return}
+   if(content.length>2000){feedback("Комментарий слишком длинный.");return}
+   submit.disabled=true;feedback("Публикуем комментарий…");
+   const {error}=await sb.from("article_comments").insert({article_id:a.id,author_id:st.user.id,content});
+   submit.disabled=false;
+   if(error){feedback("Не удалось опубликовать. Попробуйте ещё раз.");console.warn("Article comment insert:",error);return}
+   input.value="";counter.textContent="0 / 2000";feedback("Комментарий опубликован.");await loadComments();
+  });
+ }else{
+  composer.innerHTML='<div class="comment-login"><p>Чтобы оставить комментарий, войдите в аккаунт.</p><a class="ms-btn primary" href="login.html?next='+loginNext+'">Войти</a></div>';
+ }
+ async function loadComments(){
+  list.innerHTML='<div class="comment-empty">Загружаем комментарии…</div>';
+  const {data,error}=await sb.from("article_comments").select("id,author_id,author_name,content,created_at").eq("article_id",a.id).order("created_at",{ascending:false}).limit(100);
+  if(error){list.innerHTML='<div class="comment-empty">Комментарии временно недоступны. Обновите страницу позже.</div>';console.warn("Article comments load:",error);return}
+  const rows=Array.isArray(data)?data:[];
+  count.textContent=String(rows.length);
+  list.replaceChildren();
+  if(!rows.length){list.innerHTML='<div class="comment-empty">Пока нет комментариев. Можно начать обсуждение.</div>';return}
+  rows.forEach(row=>{
+   const item=document.createElement("article");item.className="comment-item";
+   const meta=document.createElement("div");meta.className="comment-meta";
+   const author=document.createElement("span");author.className="comment-author";author.textContent=row.author_name||"Читатель";
+   const date=document.createElement("time");date.className="comment-date";date.dateTime=row.created_at;date.textContent=dateLabel(row.created_at);
+   meta.append(author,date);
+   if(st.user&&row.author_id===st.user.id){
+    const del=document.createElement("button");del.type="button";del.className="comment-delete";del.textContent="Удалить";
+    del.addEventListener("click",async()=>{if(!confirm("Удалить свой комментарий?"))return;del.disabled=true;const result=await sb.from("article_comments").delete().eq("id",row.id);if(result.error){del.disabled=false;feedback("Не удалось удалить комментарий.");return}await loadComments()});
+    meta.append(del);
+   }
+   const body=document.createElement("div");body.className="comment-content";body.textContent=row.content||"";
+   item.append(meta,body);list.append(item);
+  });
+ }
+ await loadComments();
 }
 
 const cats=await MS.categories(),c=cats.find(x=>x.slug===cat.slug);
