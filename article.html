@@ -42,8 +42,24 @@ ${a.cover_url?`<img class="ms-cover" style="max-width:960px;margin:0 auto 28px;b
 
 // Прогресс чтения, озвучивание и интерактивные мини-тесты.
 const readBody=document.getElementById("body"),progressFill=document.querySelector("#mpReadProgress span"),readStatus=document.getElementById("mpReadStatus");
-const updateReadProgress=()=>{if(!readBody||d.locked)return;const rect=readBody.getBoundingClientRect(),total=Math.max(1,readBody.scrollHeight-window.innerHeight),done=Math.max(0,Math.min(total,window.innerHeight-rect.top));const pct=Math.round(done/total*100);if(progressFill)progressFill.style.width=pct+"%";if(readStatus)readStatus.textContent="Прогресс чтения: "+pct+"%";};
-window.addEventListener("scroll",updateReadProgress,{passive:true});window.addEventListener("resize",updateReadProgress);updateReadProgress();
+const articleElement=document.querySelector("main#app article")||readBody?.closest("article");
+const articleKey="mp_read_progress_"+String(slug||d.article?.id||"article");
+let savedProgress=0;
+try{savedProgress=Number(localStorage.getItem(articleKey)||0)||0}catch(_){}
+const updateReadProgress=()=>{if(!readBody||!articleElement||d.locked)return;
+ const rect=articleElement.getBoundingClientRect();
+ const articleTop=window.scrollY+rect.top;
+ const articleHeight=Math.max(1,articleElement.offsetHeight);
+ const travelled=Math.max(0,Math.min(articleHeight,window.scrollY+window.innerHeight-articleTop));
+ const current=Math.round(travelled/articleHeight*100);
+ savedProgress=Math.max(savedProgress,current);
+ if(progressFill)progressFill.style.width=savedProgress+"%";
+ if(readStatus)readStatus.textContent="Прочитано: "+savedProgress+"%";
+ try{localStorage.setItem(articleKey,String(savedProgress))}catch(_){}
+};
+window.addEventListener("scroll",updateReadProgress,{passive:true});
+window.addEventListener("resize",updateReadProgress);
+updateReadProgress();
 const speakBtn=document.getElementById("mpSpeak"),stopSpeakBtn=document.getElementById("mpStopSpeak");
 if(speakBtn&&stopSpeakBtn){const supported="speechSynthesis" in window&&"SpeechSynthesisUtterance" in window;
  if(!supported){speakBtn.disabled=true;speakBtn.textContent="Озвучивание недоступно"}
