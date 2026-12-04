@@ -112,7 +112,7 @@
       <a class="ms-brand" href="index.html"><img class="ms-logo ms-logo-l" src="logo-light.png" alt=""><img class="ms-logo ms-logo-d" src="logo-dark.png" alt=""><span>Молдавская <span>прослушка</span></span></a>
       <form class="ms-search" action="category.html" role="search"><input name="q" type="search" placeholder="Поиск" aria-label="Поиск"></form>
       <button class="ms-ibtn" id="ms-theme" aria-label="Переключить тему">🌙</button>
-      <a class="ms-btn" id="ms-acc" href="${st.user ? "account.html" : "login.html"}">${accountLabel()}</a></div>`;
+      <a class="ms-btn" id="ms-acc" href="${st.user ? "account.html" : "login.html"}" aria-label="${st.user ? "Личный кабинет" : "Войти"}" title="${st.user ? "Личный кабинет" : "Войти"}"><span class="ms-acc-label">${accountLabel()}</span><svg class="ms-acc-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.7-3.6 3.2-5.5 7.2-5.5s6.5 1.9 7.2 5.5"></path></svg></a></div>`;
     document.getElementById("ms-menu").addEventListener("click", e => { e.currentTarget.setAttribute("aria-expanded", "true"); openDrawer(); });
     document.getElementById("ms-theme").addEventListener("click", () => {
       const d = !document.body.classList.contains("dark"); applyTheme(d); try { localStorage.setItem("ms-theme", d ? "dark" : "light"); } catch (e) {}
