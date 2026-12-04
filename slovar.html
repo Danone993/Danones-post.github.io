@@ -89,6 +89,35 @@
 .book-page{min-height:470px}.book-page,.book-flip-face{padding-top:24px;padding-bottom:38px}
 .book-entry{margin-bottom:9px;padding-bottom:9px}
 }
+
+/* Final responsive fixes: two glossary entries on every physical page */
+.book-page{min-height:620px;overflow:visible}
+.book-page-inner{max-height:none!important;overflow:visible!important}
+.book-page .book-entry{break-inside:avoid}
+.book-page .book-entry p{line-height:1.58}
+.book-page .page-number{margin-top:auto}
+@media(max-width:760px),(orientation:portrait) and (max-width:900px){
+  .book{display:block;min-height:0;height:auto;overflow:hidden}
+  .book-page{display:none;box-sizing:border-box;min-height:clamp(560px,74svh,780px);height:auto;padding:30px 22px 22px;overflow:visible}
+  .book-page.mobile-current{display:flex}
+  .book-page-inner{flex:1;min-height:0;max-height:none!important;overflow:visible!important}
+  .book-page h2{font-size:clamp(20px,5.2vw,25px);line-height:1.22;margin-bottom:20px}
+  .book-entry{padding-bottom:14px;margin-bottom:14px}
+  .book-entry h3{font-size:clamp(16px,4.2vw,18px)}
+  .book-entry p{font-size:clamp(14px,3.8vw,16px);line-height:1.58}
+  .book-flip{left:0;width:100%;height:100%;transform-origin:left center}
+  .book-flip-face{box-sizing:border-box;padding:30px 22px 22px;overflow:visible}
+  .book-flip-face .book-page-inner{max-height:none!important;overflow:visible!important}
+}
+@media(max-width:380px){
+  .book-page{padding-left:17px;padding-right:17px}
+  .book-flip-face{padding-left:17px;padding-right:17px}
+  .book-entry p{font-size:14px;line-height:1.52}
+}
+@media(min-width:761px) and (max-width:1100px){
+  .book-page{padding-left:25px;padding-right:25px}
+  .book-entry p{font-size:14px;line-height:1.55}
+}
 </style></head><body class="ms-page"><header id="ms-header"></header><main class="glossary-wrap">
 <div class="glossary-head"><div class="ms-tag">Справочник проекта</div><h1>Словарь терминов</h1><p>Открывайте страницы, ищите понятия и листайте словарь как настоящую тетрадь. На вертикальном экране — одна страница, на горизонтальном — книжный разворот.</p></div>
 <div class="glossary-tools"><input id="gSearch" class="glossary-search" type="search" placeholder="Найти термин или объяснение…" aria-label="Поиск по словарю"><nav class="glossary-letters" id="gLetters" aria-label="Фильтр по первой букве"></nav></div>
@@ -124,9 +153,9 @@ const entries=[
 const list=document.getElementById("gBook"),left=document.getElementById("gLeft"),right=document.getElementById("gRight"),search=document.getElementById("gSearch"),letters=document.getElementById("gLetters"),flip=document.getElementById("gFlip"),flipFront=document.getElementById("gFlipFront"),flipBack=flip.querySelector(".backface"),counter=document.getElementById("gCounter"),prev=document.getElementById("gPrev"),next=document.getElementById("gNext"),corner=document.getElementById("gCorner");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let letter="",filtered=entries.slice(),page=0,busy=false,landscape=false,drag=null;
-const mobileQuery=()=>window.matchMedia("(max-width:700px), (orientation:portrait) and (max-width:900px)").matches;
-const perPage=()=>landscape?2:1,perSpread=()=>landscape?2:1;
-function pageHtml(items,n){return '<div class="book-page-inner"><h2>'+(n===0?"Словарь терминов":"Записи и определения")+'</h2>'+(items.length?items.map(x=>'<article class="book-entry" data-term="'+esc(x[0])+'"><h3>'+esc(x[0])+'</h3><p>'+esc(x[1])+'</p>'+(x[2]?'<a href="'+esc(x[2])+'">Читать связанный материал →</a>':'')+'</article>').join(""):'<div class="book-empty">На этой странице пока нет записей</div>')+'</div><div class="page-number">'+(n+1)+'</div>'}
+const mobileQuery=()=>window.matchMedia("(max-width:760px), (orientation:portrait) and (max-width:900px)").matches;
+const perPage=()=>2,perSpread=()=>landscape?2:1;
+function pageHtml(items,n){return '<div class="book-page-inner"><h2>'+(n===0?"Словарь терминов":"Записи и определения")+'</h2>'+(items.length?items.map(x=>'<article class="book-entry" data-term="'+esc(x[0])+'"><h3>'+esc(x[0])+'</h3><p>'+esc(x[1])+'</p>'+(x[2]?'<a href="'+esc(x[2])+'">Читать связанный материал →</a>':'')+'</article>').join(""):'<div class="book-empty">На этой странице пока нет записей</div>')+'</div><div class="page-number">'+(Math.floor(n/2)+1)+'</div>'}
 function totalPages(){return Math.max(1,Math.ceil(filtered.length/(perPage()*perSpread())))}
 function render(){landscape=!mobileQuery();const pp=perPage(),spread=landscape?2:1,start=page*pp*spread;const first=filtered.slice(start,start+pp);left.className="book-page left"+(!landscape?" mobile-current":"");left.innerHTML=pageHtml(first,start);if(landscape){right.style.display="flex";right.innerHTML=pageHtml(filtered.slice(start+pp,start+pp*2),start+pp)}else{right.style.display="none"}counter.textContent=(page+1)+" / "+totalPages()+" · "+filtered.length+" терминов";prev.disabled=page<=0;next.disabled=page>=totalPages()-1;corner.disabled=next.disabled;flip.style.setProperty("--turn","0");flip.style.setProperty("--tilt","0");flip.classList.remove("dragging","settling","reverse")}
 function prepareFlip(dir){const pp=perPage(),start=page*pp*(landscape?2:1);if(dir>0){flipFront.innerHTML=pageHtml(landscape?filtered.slice(start+pp,start+pp*2):filtered.slice(start,start+pp),start+(landscape?pp:0));flipBack.innerHTML=pageHtml(landscape?filtered.slice(start+pp*2,start+pp*3):filtered.slice(start+pp,start+pp*2),start+(landscape?pp*2:pp));flip.style.left=landscape?"50%":"0";flip.style.width=landscape?"50%":"100%";flip.style.transformOrigin="left center"}else{flipFront.innerHTML=pageHtml(filtered.slice(start,start+pp),start);flipBack.innerHTML=pageHtml(filtered.slice(Math.max(0,start-pp),start),Math.max(0,start-pp));flip.style.left="0";flip.style.width=landscape?"50%":"100%";flip.style.transformOrigin="right center"}flip.style.setProperty("--turn","0");flip.style.setProperty("--tilt","0");flip.classList.toggle("reverse",dir<0);flip.classList.remove("settling");flip.classList.add("dragging")}
