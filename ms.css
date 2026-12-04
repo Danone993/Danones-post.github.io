@@ -122,3 +122,10 @@ body.dark .ms-msg.err{background:#3a1f1c;color:#ff9c91}body.dark .ms-msg.ok{back
   #ms-menu.ms-ibtn,#ms-theme.ms-ibtn{width:36px;height:38px;flex:none}
   #ms-acc.ms-btn{width:38px;height:38px;min-width:38px}
 }
+
+/* Единый шаблон кнопки аккаунта для всех разделов сайта */
+#ms-acc.ms-btn,#ms-acc.theme-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;min-width:0;max-width:100%;text-decoration:none;box-sizing:border-box;overflow:hidden}
+#ms-acc .ms-acc-label{display:inline;white-space:nowrap;line-height:1}
+#ms-acc .ms-acc-icon{display:none;width:20px;height:20px;flex:0 0 20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){#ms-acc.ms-btn,#ms-acc.theme-button,#ms-acc.ms-acc-compact{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px!important;flex:0 0 42px!important;padding:0!important;gap:0!important;border-radius:12px!important;font-size:0!important;line-height:0!important;overflow:hidden!important}#ms-acc .ms-acc-label{display:none!important}#ms-acc .ms-acc-icon{display:block!important}}
+@media(max-width:390px){#ms-acc.ms-btn,#ms-acc.theme-button,#ms-acc.ms-acc-compact{width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;max-width:38px!important;flex-basis:38px!important}}
