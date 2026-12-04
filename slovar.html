@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" translate="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Словарь терминов научно-популярного проекта «Молдавская прослушка»."><title>Словарь терминов — Молдавская прослушка</title><link rel="stylesheet" href="ms.css?v=2"><link rel="icon" href="favicon.png"><style>
+<html lang="ru" translate="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Словарь терминов научно-популярного проекта «Молдавская прослушка»."><title>Словарь терминов — Молдавская прослушка</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="ms.css?v=2"><link rel="icon" href="favicon.png"><style>
 .glossary-wrap{width:min(1180px,calc(100% - 28px));margin:0 auto;padding:30px 0 64px}
 .glossary-head{margin:0 auto 18px;max-width:900px;text-align:center}.glossary-head h1{font-size:clamp(30px,4vw,44px);margin:7px 0}.glossary-head p{color:var(--ms-muted);margin:0 auto;max-width:720px}
 .glossary-tools{max-width:900px;margin:18px auto 20px}.glossary-search{width:100%;height:46px;padding:0 15px;border:1px solid var(--ms-border);border-radius:12px;background:var(--ms-card);color:var(--ms-text);font:inherit}.glossary-letters{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:11px}.glossary-letters button,.book-control{border:1px solid var(--ms-border);background:var(--ms-card);color:var(--ms-text);border-radius:9px;padding:6px 9px;font:inherit;font-size:13px;cursor:pointer}.glossary-letters button.active{border-color:var(--ms-accent);color:var(--ms-accent)}
@@ -133,6 +133,13 @@
   .book-entry{margin-bottom:20px;padding-bottom:19px}
   .book-entry p{font-size:15.5px;line-height:1.68}
 }
+
+/* Handwritten glossary definitions with restrained orange marker accents */
+.book-entry p{font-family:"Caveat","Segoe Print","Bradley Hand","Comic Sans MS",cursive!important;font-size:clamp(20px,2.1vw,23px)!important;font-weight:500;line-height:1.32!important;letter-spacing:.08px;color:var(--ms-text)!important}
+.book-entry p .ink-highlight{color:var(--ms-text);font-weight:700;padding:0 3px 1px;border-radius:3px;background:linear-gradient(transparent 47%,color-mix(in srgb,var(--ms-accent) 32%,transparent) 47%,color-mix(in srgb,var(--ms-accent) 32%,transparent) 91%,transparent 91%);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+@media(max-width:600px){.book-entry p{font-size:clamp(19px,5.1vw,22px)!important;line-height:1.3!important}}
+@media(min-width:601px) and (max-width:999px){.book-entry p{font-size:22px!important;line-height:1.32!important}}
+@media(min-width:1000px){.book-entry p{font-size:23px!important;line-height:1.34!important}}
 </style></head><body class="ms-page"><header id="ms-header"></header><main class="glossary-wrap">
 <div class="glossary-head"><div class="ms-tag">Справочник проекта</div><h1>Словарь терминов</h1><p>Открывайте страницы, ищите понятия и листайте словарь как настоящую тетрадь. На вертикальном экране — одна страница, на горизонтальном — книжный разворот.</p></div>
 <div class="glossary-tools"><input id="gSearch" class="glossary-search" type="search" placeholder="Найти термин или объяснение…" aria-label="Поиск по словарю"><nav class="glossary-letters" id="gLetters" aria-label="Фильтр по первой букве"></nav></div>
@@ -170,7 +177,33 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 let letter="",filtered=entries.slice(),page=0,busy=false,landscape=false,drag=null;
 const mobileQuery=()=>window.matchMedia("(max-width:600px)").matches;const spreadQuery=()=>window.matchMedia("(min-width:1000px), (min-width:700px) and (orientation:landscape)").matches;
 const perPage=()=>mobileQuery()?2:3,perSpread=()=>landscape?2:1;
-function pageHtml(items,n){return '<div class="book-page-inner"><h2>'+(n===0?"Словарь терминов":"Записи и определения")+'</h2>'+(items.length?items.map(x=>'<article class="book-entry" data-term="'+esc(x[0])+'"><h3>'+esc(x[0])+'</h3><p>'+esc(x[1])+'</p>'+(x[2]?'<a href="'+esc(x[2])+'">Читать связанный материал →</a>':'')+'</article>').join(""):'<div class="book-empty">На этой странице пока нет записей</div>')+'</div><div class="page-number">'+(Math.floor(n/perPage())+1)+'</div>'}
+const keyPhrases={
+"Адаптация":"Изменение поведения, признаков или устройства системы",
+"Ажиотажный спрос":"Резкий рост спроса",
+"Катализатор":"Фактор, который ускоряет или усиливает уже идущий процесс",
+"Кортизол":"участвует в реакции организма на стресс",
+"Дофамин":"участвующий в мотивации, обучении, движении",
+"Эффект Манделы":"одинаково вспоминают событие или деталь",
+"Эхо-камера":"преимущественно сталкивается с мнениями, похожими на его собственные",
+"Инфляция":"Устойчивый рост общего уровня цен",
+"Ирригация":"Искусственное орошение земель",
+"Легитимность":"Общественное признание власти или института",
+"Мизофония":"определённые звуки могут вызывать у человека непропорционально сильную",
+"Ноцебо":"Негативный эффект ожиданий",
+"Плацебо":"Вещество или процедура без специфического лечебного действия",
+"Прокрастинация":"Откладывание важного или запланированного дела",
+"Покупательная способность":"Количество товаров и услуг",
+"Световой чихательный рефлекс":"резкий яркий свет провоцирует чихание",
+"Хроностазис":"Краткое субъективное ощущение",
+"Гипнагогический рывок":"Краткое непроизвольное сокращение мышц",
+"Корреляция":"Статистическая связь между изменениями двух переменных",
+"Причинность":"изменение одного фактора действительно влияет на возникновение или изменение другого",
+"Теория поколений":"Популярная схема группировки людей",
+"Центр и периферия":"Понятия для описания отношений",
+"Засоление почвы":"Накопление растворимых солей в почве"
+};
+function definitionHtml(entry){const phrase=keyPhrases[entry[0]];if(!phrase)return esc(entry[1]);const at=entry[1].indexOf(phrase);if(at<0)return esc(entry[1]);return esc(entry[1].slice(0,at))+'<mark class="ink-highlight">'+esc(phrase)+'</mark>'+esc(entry[1].slice(at+phrase.length))}
+function pageHtml(items,n){return '<div class="book-page-inner"><h2>'+(n===0?"Словарь терминов":"Записи и определения")+'</h2>'+(items.length?items.map(x=>'<article class="book-entry" data-term="'+esc(x[0])+'"><h3>'+esc(x[0])+'</h3><p>'+definitionHtml(x)+'</p>'+(x[2]?'<a href="'+esc(x[2])+'">Читать связанный материал →</a>':'')+'</article>').join(""):'<div class="book-empty">На этой странице пока нет записей</div>')+'</div><div class="page-number">'+(Math.floor(n/perPage())+1)+'</div>'}
 function totalPages(){return Math.max(1,Math.ceil(filtered.length/(perPage()*perSpread())))}
 function render(){landscape=spreadQuery();const pp=perPage(),spread=landscape?2:1,start=page*pp*spread;const first=filtered.slice(start,start+pp);left.className="book-page left"+(!landscape?" mobile-current":"");left.innerHTML=pageHtml(first,start);if(landscape){right.style.display="flex";right.innerHTML=pageHtml(filtered.slice(start+pp,start+pp*2),start+pp)}else{right.style.display="none"}counter.textContent=(page+1)+" / "+totalPages()+" · "+filtered.length+" терминов";prev.disabled=page<=0;next.disabled=page>=totalPages()-1;corner.disabled=next.disabled;flip.style.setProperty("--turn","0");flip.style.setProperty("--tilt","0");flip.classList.remove("dragging","settling","reverse")}
 function prepareFlip(dir){const pp=perPage(),start=page*pp*(landscape?2:1);if(dir>0){flipFront.innerHTML=pageHtml(landscape?filtered.slice(start+pp,start+pp*2):filtered.slice(start,start+pp),start+(landscape?pp:0));flipBack.innerHTML=pageHtml(landscape?filtered.slice(start+pp*2,start+pp*3):filtered.slice(start+pp,start+pp*2),start+(landscape?pp*2:pp));flip.style.left=landscape?"50%":"0";flip.style.width=landscape?"50%":"100%";flip.style.transformOrigin="left center"}else{flipFront.innerHTML=pageHtml(filtered.slice(start,start+pp),start);flipBack.innerHTML=pageHtml(filtered.slice(Math.max(0,start-pp),start),Math.max(0,start-pp));flip.style.left="0";flip.style.width=landscape?"50%":"100%";flip.style.transformOrigin="right center"}flip.style.setProperty("--turn","0");flip.style.setProperty("--tilt","0");flip.classList.toggle("reverse",dir<0);flip.classList.remove("settling");flip.classList.add("dragging")}
