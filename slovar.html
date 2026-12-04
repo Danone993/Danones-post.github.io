@@ -34,7 +34,62 @@
 .book-spine{display:none}.book-flip{left:0;width:100%;transform-origin:left center}.book-flip-face{padding:30px 24px}.book-flip-face .book-page-inner{max-height:calc(min(66vh,650px) - 100px)}
 .book-corner{width:76px;height:76px}.book-nav{gap:8px}.book-nav button{padding:8px 10px}.book-hint{font-size:11px}
 }
-@media(prefers-reduced-motion:reduce){.book-flip.settling{transition-duration:.01ms!important}}</style></head><body class="ms-page"><header id="ms-header"></header><main class="glossary-wrap">
+@media(prefers-reduced-motion:reduce){.book-flip.settling{transition-duration:.01ms!important}}
+/* Adaptive, content-first flipbook layout */
+.book{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:620px}
+.book-page{min-width:0;min-height:620px;padding:38px 34px 22px;display:flex;flex-direction:column;overflow:visible}
+.book-page-inner{flex:1;min-width:0;max-height:none;overflow:visible;padding:0 4px 12px 0}
+.page-number{position:relative;flex:none;margin-top:auto;padding-top:12px}
+.book-flip{--tilt:0;transform:rotateY(calc(var(--turn)*-180deg)) rotateZ(calc(var(--tilt)*1deg));will-change:transform,filter}
+.book-flip.reverse{transform:rotateY(calc(var(--turn)*180deg)) rotateZ(calc(var(--tilt)*1deg))}
+.book-flip-face{display:flex;flex-direction:column;padding:38px 34px 22px;overflow:visible}
+.book-flip-face .book-page-inner{flex:1;max-height:none;overflow:visible}
+.book-flip-face:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0002,transparent 20%,transparent 80%,#fff1);opacity:.28}
+.book-flip.settling{transition:transform .68s cubic-bezier(.19,.82,.22,1),filter .68s ease}
+.book-entry p{overflow-wrap:anywhere;word-break:normal}
+.book-entry h3{overflow-wrap:anywhere}
+@media(max-width:760px),(orientation:portrait) and (max-width:900px){
+.glossary-wrap{width:min(680px,calc(100% - 20px));padding:16px 0 38px}
+.glossary-head p{font-size:14px;line-height:1.5}
+.book-stage{padding:9px;border-radius:15px}
+.book{display:block;min-height:0;perspective:1800px}
+.book-page{display:none;min-height:clamp(430px,66svh,760px);height:auto;padding:28px 22px 22px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 29px,var(--paper-line) 30px),linear-gradient(135deg,color-mix(in srgb,var(--ms-card) 98%,var(--ms-accent)),var(--ms-card))}
+.book-page.mobile-current{display:flex}
+.book-page-inner{max-height:none;overflow:visible;padding-right:2px}
+.book-page h2{font-size:clamp(20px,5.4vw,25px);line-height:1.22;margin:0 0 20px;overflow-wrap:anywhere}
+.book-entry{padding-bottom:13px;margin-bottom:13px}
+.book-entry h3{font-size:clamp(16px,4.2vw,18px);line-height:1.3}
+.book-entry p{font-size:clamp(14px,3.8vw,16px);line-height:1.62}
+.book-entry a{font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.book-spine{display:none}
+.book-flip{left:0;width:100%;transform-origin:left center}
+.book-flip-face{padding:28px 22px 22px}
+.book-flip-face .book-page-inner{max-height:none;overflow:visible}
+.book-corner{width:66px;height:66px}
+.book-nav{gap:7px;flex-wrap:wrap;margin-top:12px}
+.book-nav button{padding:8px 10px;min-height:42px}
+.book-nav span{font-size:12px}
+.book-hint{font-size:11px;line-height:1.5;padding:0 8px}
+}
+@media(max-width:380px){
+.glossary-wrap{width:calc(100% - 14px)}.book-stage{padding:6px}
+.book-page{padding-left:17px;padding-right:17px}.book-flip-face{padding-left:17px;padding-right:17px}
+.book-page:before{left:12px}.book-nav{gap:5px}.book-nav button{font-size:12px;padding:7px 8px}
+}
+@media(min-width:761px) and (max-width:1100px){
+.glossary-wrap{width:calc(100% - 32px)}.book-stage{padding:13px}
+.book-page,.book-flip-face{padding-left:25px;padding-right:25px}
+.book-page h2{font-size:22px}.book-entry p{font-size:14px;line-height:1.55}
+}
+@media(min-width:1101px){
+.book-page,.book-flip-face{padding-left:42px;padding-right:42px}
+.book-page{min-height:660px}.book-entry p{font-size:15px;line-height:1.7}
+}
+@media(max-height:700px) and (orientation:landscape){
+.book-page{min-height:470px}.book-page,.book-flip-face{padding-top:24px;padding-bottom:38px}
+.book-entry{margin-bottom:9px;padding-bottom:9px}
+}
+</style></head><body class="ms-page"><header id="ms-header"></header><main class="glossary-wrap">
 <div class="glossary-head"><div class="ms-tag">Справочник проекта</div><h1>Словарь терминов</h1><p>Открывайте страницы, ищите понятия и листайте словарь как настоящую тетрадь. На вертикальном экране — одна страница, на горизонтальном — книжный разворот.</p></div>
 <div class="glossary-tools"><input id="gSearch" class="glossary-search" type="search" placeholder="Найти термин или объяснение…" aria-label="Поиск по словарю"><nav class="glossary-letters" id="gLetters" aria-label="Фильтр по первой букве"></nav></div>
 <section class="book-stage" aria-label="Интерактивная книга словаря"><div class="book" id="gBook"><div class="book-page left" id="gLeft"></div><div class="book-page right" id="gRight"></div><div class="book-spine"></div><div class="book-flip" id="gFlip"><div class="book-flip-face" id="gFlipFront"></div><div class="book-flip-face backface"></div></div><button class="book-corner" id="gCorner" type="button" aria-label="Перелистнуть страницу"></button></div><div class="book-nav"><button id="gPrev" type="button">← Назад</button><span id="gCounter" aria-live="polite"></span><button id="gNext" type="button">Дальше →</button></div><div class="book-hint">Нажмите на загнутый уголок или используйте кнопки для перелистывания</div></section>
@@ -70,16 +125,16 @@ const list=document.getElementById("gBook"),left=document.getElementById("gLeft"
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let letter="",filtered=entries.slice(),page=0,busy=false,landscape=false,drag=null;
 const mobileQuery=()=>window.matchMedia("(max-width:700px), (orientation:portrait) and (max-width:900px)").matches;
-const perPage=()=>4,perSpread=()=>landscape?2:1;
+const perPage=()=>landscape?2:1,perSpread=()=>landscape?2:1;
 function pageHtml(items,n){return '<div class="book-page-inner"><h2>'+(n===0?"Словарь терминов":"Записи и определения")+'</h2>'+(items.length?items.map(x=>'<article class="book-entry" data-term="'+esc(x[0])+'"><h3>'+esc(x[0])+'</h3><p>'+esc(x[1])+'</p>'+(x[2]?'<a href="'+esc(x[2])+'">Читать связанный материал →</a>':'')+'</article>').join(""):'<div class="book-empty">На этой странице пока нет записей</div>')+'</div><div class="page-number">'+(n+1)+'</div>'}
 function totalPages(){return Math.max(1,Math.ceil(filtered.length/(perPage()*perSpread())))}
-function render(){landscape=!mobileQuery();const pp=perPage(),start=page*pp;const first=filtered.slice(start,start+pp);left.className="book-page left"+(!landscape?" mobile-current":"");left.innerHTML=landscape?pageHtml(first,start):pageHtml(first,start);if(landscape){right.style.display="block";right.innerHTML=pageHtml(filtered.slice(start+pp,start+pp*2),start+pp)}else{right.style.display="none"}counter.textContent=(page+1)+" / "+totalPages()+" · "+filtered.length+" терминов";prev.disabled=page<=0;next.disabled=page>=totalPages()-1;corner.disabled=next.disabled;flip.style.setProperty("--turn","0");flip.classList.remove("dragging","settling","reverse")}
-function prepareFlip(dir){const pp=perPage(),start=page*pp;if(dir>0){flipFront.innerHTML=pageHtml(landscape?filtered.slice(start+pp,start+pp*2):filtered.slice(start,start+pp),start+(landscape?pp:0));flipBack.innerHTML=pageHtml(landscape?filtered.slice(start+pp*2,start+pp*3):filtered.slice(start+pp,start+pp*2),start+(landscape?pp*2:pp));flip.style.left=landscape?"50%":"0";flip.style.width=landscape?"50%":"100%";flip.style.transformOrigin="left center"}else{flipFront.innerHTML=pageHtml(landscape?filtered.slice(start,start+pp):filtered.slice(start,start+pp),start);flipBack.innerHTML=pageHtml(landscape?filtered.slice(Math.max(0,start-pp),start):filtered.slice(Math.max(0,start-pp),start),Math.max(0,start-pp));flip.style.left=landscape?"0":"0";flip.style.width=landscape?"50%":"100%";flip.style.transformOrigin="right center"}flip.style.setProperty("--turn","0");flip.classList.toggle("reverse",dir<0);flip.classList.remove("settling");flip.classList.add("dragging")}
-function settle(dir,complete){if(!drag)return;const d=drag;drag=null;flip.classList.remove("dragging");flip.classList.add("settling");flip.style.transformOrigin=dir>0?"left center":"right center";flip.style.setProperty("--turn",complete?"1":"0");busy=true;const finish=()=>{if(!busy)return;busy=false;if(complete)page=Math.max(0,Math.min(totalPages()-1,page+dir));render()};flip.addEventListener("transitionend",finish,{once:true});setTimeout(finish,560)}
+function render(){landscape=!mobileQuery();const pp=perPage(),spread=landscape?2:1,start=page*pp*spread;const first=filtered.slice(start,start+pp);left.className="book-page left"+(!landscape?" mobile-current":"");left.innerHTML=pageHtml(first,start);if(landscape){right.style.display="flex";right.innerHTML=pageHtml(filtered.slice(start+pp,start+pp*2),start+pp)}else{right.style.display="none"}counter.textContent=(page+1)+" / "+totalPages()+" · "+filtered.length+" терминов";prev.disabled=page<=0;next.disabled=page>=totalPages()-1;corner.disabled=next.disabled;flip.style.setProperty("--turn","0");flip.style.setProperty("--tilt","0");flip.classList.remove("dragging","settling","reverse")}
+function prepareFlip(dir){const pp=perPage(),start=page*pp*(landscape?2:1);if(dir>0){flipFront.innerHTML=pageHtml(landscape?filtered.slice(start+pp,start+pp*2):filtered.slice(start,start+pp),start+(landscape?pp:0));flipBack.innerHTML=pageHtml(landscape?filtered.slice(start+pp*2,start+pp*3):filtered.slice(start+pp,start+pp*2),start+(landscape?pp*2:pp));flip.style.left=landscape?"50%":"0";flip.style.width=landscape?"50%":"100%";flip.style.transformOrigin="left center"}else{flipFront.innerHTML=pageHtml(filtered.slice(start,start+pp),start);flipBack.innerHTML=pageHtml(filtered.slice(Math.max(0,start-pp),start),Math.max(0,start-pp));flip.style.left="0";flip.style.width=landscape?"50%":"100%";flip.style.transformOrigin="right center"}flip.style.setProperty("--turn","0");flip.style.setProperty("--tilt","0");flip.classList.toggle("reverse",dir<0);flip.classList.remove("settling");flip.classList.add("dragging")}
+function settle(dir,complete){if(!drag)return;const d=drag;drag=null;flip.classList.remove("dragging");flip.classList.add("settling");flip.style.transformOrigin=dir>0?"left center":"right center";flip.style.setProperty("--turn",complete?"1":"0");flip.style.setProperty("--tilt","0");busy=true;const finish=()=>{if(!busy)return;busy=false;if(complete)page=Math.max(0,Math.min(totalPages()-1,page+dir));render()};flip.addEventListener("transitionend",finish,{once:true});setTimeout(finish,560)}
 function beginDrag(e){if(busy||corner.disabled||e.button!==0&&e.pointerType==="mouse")return;e.preventDefault();const rect=list.getBoundingClientRect();const dir=1;prepareFlip(dir);drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,rect,dir,lastX:e.clientX,lastT:performance.now(),velocity:0};corner.setPointerCapture(e.pointerId)}
-function moveDrag(e){if(!drag||e.pointerId!==drag.id)return;const dx=drag.startX-e.clientX,dy=drag.startY-e.clientY,w=Math.max(1,drag.rect.width/(landscape?2:1));const progress=Math.max(0,Math.min(1,(dx+Math.max(0,dy)*.28)/w));const now=performance.now();drag.velocity=(drag.lastX-e.clientX)/Math.max(1,now-drag.lastT);drag.lastX=e.clientX;drag.lastT=now;flip.style.setProperty("--turn",String(progress));flip.style.filter="drop-shadow("+(-progress*10)+"px 3px "+(8+progress*13)+"px #0007"}
+function moveDrag(e){if(!drag||e.pointerId!==drag.id)return;const dx=drag.startX-e.clientX,dy=e.clientY-drag.startY,w=Math.max(1,drag.rect.width/(landscape?2:1)),h=Math.max(1,drag.rect.height);const progress=Math.max(0,Math.min(1,(dx+Math.max(0,-dy)*.24)/w));const now=performance.now();drag.velocity=(drag.lastX-e.clientX)/Math.max(1,now-drag.lastT);drag.lastX=e.clientX;drag.lastT=now;flip.style.setProperty("--turn",String(progress));flip.style.setProperty("--tilt",String(Math.max(-2.4,Math.min(2.4,dy/h*7))));flip.style.filter="drop-shadow("+(-progress*13)+"px "+(2+Math.abs(dy/h)*5)+"px "+(8+progress*18)+"px #0008)"}
 function endDrag(e){if(!drag||e.pointerId!==drag.id)return;const progress=Number(getComputedStyle(flip).getPropertyValue("--turn"))||0;const finish=progress>.38||drag.velocity>.45;flip.style.filter="";settle(1,finish)}
-function go(dir){if(busy)return;if(page+dir<0||page+dir>=totalPages())return;prepareFlip(dir);flip.classList.remove("dragging");flip.classList.add("settling");flip.style.transformOrigin=dir>0?"left center":"right center";flip.style.setProperty("--turn","1");busy=true;const finish=()=>{if(!busy)return;busy=false;page+=dir;render()};flip.addEventListener("transitionend",finish,{once:true});setTimeout(finish,560)}
+function go(dir){if(busy)return;if(page+dir<0||page+dir>=totalPages())return;prepareFlip(dir);flip.classList.remove("dragging");flip.classList.add("settling");flip.style.transformOrigin=dir>0?"left center":"right center";flip.style.setProperty("--turn","1");flip.style.setProperty("--tilt","0");busy=true;const finish=()=>{if(!busy)return;busy=false;page+=dir;render()};flip.addEventListener("transitionend",finish,{once:true});setTimeout(finish,560)}
 function drawLetters(){const alphabet=[...new Set(entries.map(x=>x[0][0].toLocaleUpperCase("ru")))];letters.innerHTML='<button type="button" data-letter="" class="'+(!letter?"active":"")+'">Все</button>'+alphabet.map(x=>'<button type="button" data-letter="'+esc(x)+'" class="'+(letter===x?"active":"")+'">'+esc(x)+'</button>').join("")}
 letters.addEventListener("click",e=>{const b=e.target.closest("[data-letter]");if(!b)return;letter=b.dataset.letter;page=0;filtered=entries.filter(x=>!letter||x[0][0].toLocaleUpperCase("ru")===letter);drawLetters();render()});
 search.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase("ru");filtered=entries.filter(x=>(!letter||x[0][0].toLocaleUpperCase("ru")===letter)&&(!q||(x[0]+" "+x[1]).toLocaleLowerCase("ru").includes(q)));page=0;drawLetters();render()});
