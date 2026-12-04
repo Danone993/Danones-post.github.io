@@ -87,7 +87,7 @@
         <div class="ms-row" style="justify-content:space-between"><b style="font-size:18px">Разделы</b><button class="ms-ibtn" data-ms-close aria-label="Закрыть">✕</button></div>
         <h4>Темы</h4>${cats.map(c => `<a href="${c.link_url ? BASE + esc(c.link_url) : BASE + "category.html?c=" + encodeURIComponent(c.slug)}">${esc(c.name)}</a>`).join("") || '<span style="color:var(--ms-muted)">Скоро здесь появятся разделы</span>'}
         <h4>Навигация</h4>
-        <a href="${BASE}index.html">Главная</a><a href="${BASE}category.html">Все публикации</a><a href="${BASE}favorites.html">Избранное</a><a href="${BASE}premium.html">Premium</a><a href="${BASE}account.html">Личный кабинет</a>
+        <a href="${BASE}slovar.html">Словарь терминов</a><a href="${BASE}index.html">Главная</a><a href="${BASE}category.html">Все публикации</a><a href="${BASE}favorites.html">Избранное</a><a href="${BASE}premium.html">Premium</a><a href="${BASE}account.html">Личный кабинет</a>
       </nav>`;
     document.body.append(...wrap.children);
     document.querySelectorAll("[data-ms-close]").forEach(n => n.addEventListener("click", closeDrawer));
