@@ -21,7 +21,7 @@ let tab="a";
 app.innerHTML='<h1 class="ms-h1">Админка контента</h1><div class="ms-tabs" style="max-width:760px"><button id="ta" class="on">Публикации</button><button id="tc">Категории</button><button id="ts">Статистика</button><button id="tb">Источники</button></div><p><a class="ms-btn" href="admin-promos.html">🎟 Управление промокодами</a></p><div id="note"></div><div id="view"></div>';
 const v=document.getElementById("view");
 document.getElementById("ta").onclick=()=>{tab="a";sw();listA()};document.getElementById("tc").onclick=()=>{tab="c";sw();listC()};document.getElementById("ts").onclick=()=>{tab="s";sw();listS()};document.getElementById("tb").onclick=()=>{tab="b";sw();listSources()};
-const sw=()=>{document.getElementById("ta").classList.toggle("on",tab==="a");document.getElementById("tc").classList.toggle("on",tab==="c");document.getElementById("ts").classList.toggle("on",tab==="s");note("")};
+const sw=()=>{document.getElementById("ta").classList.toggle("on",tab==="a");document.getElementById("tc").classList.toggle("on",tab==="c");document.getElementById("ts").classList.toggle("on",tab==="s");document.getElementById("tb").classList.toggle("on",tab==="b");note("")};
 
 const toLocal=iso=>{if(!iso)return"";const d=new Date(iso),p=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes())};
 const fdt=iso=>iso?new Date(iso).toLocaleString("ru-RU",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
