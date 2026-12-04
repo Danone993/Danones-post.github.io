@@ -102,7 +102,7 @@
     applyTheme(dark ? dark === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
   }
 
-  function accountLabel() { return st.user ? (isPremium() ? "★ Кабинет" : "Кабинет") : "Войти"; }
+  function accountLabel() { return st.user ? "Кабинет" : "Войти"; }
   function header() {
     document.body.classList.add("ms-page");
     initTheme();
@@ -156,7 +156,7 @@
     } catch (e) {}
   }
 
-  sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "TOKEN_REFRESHED") setTimeout(async () => { await refresh(); const a = document.getElementById("ms-acc"); if (a) { a.textContent = accountLabel(); a.href = st.user ? "account.html" : "login.html"; } }, 0); });
+  sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" || ev === "SIGNED_OUT" || ev === "TOKEN_REFRESHED") setTimeout(async () => { await refresh(); const a = document.getElementById("ms-acc"); if (a) { const label = a.querySelector(".ms-acc-label"); if (label) label.textContent = accountLabel(); a.setAttribute("aria-label", st.user ? "Личный кабинет" : "Войти"); a.title = st.user ? "Личный кабинет" : "Войти"; a.href = st.user ? "account.html" : "login.html"; } }, 0); });
 
 
   /* ---- Подбор публикаций ----
