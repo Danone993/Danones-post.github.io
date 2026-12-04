@@ -9,7 +9,7 @@
     var menu = document.createElement("button");
     menu.type = "button"; menu.className = "theme-button"; menu.id = "ms-menu"; menu.setAttribute("aria-label", "Открыть меню разделов"); menu.setAttribute("aria-expanded", "false"); menu.textContent = "☰";
     var acc = document.createElement("a");
-    var mq = window.matchMedia("(max-width:700px)");
+    var mq = window.matchMedia("(max-width:900px), (pointer: coarse)");
     acc.innerHTML = '<span class="ms-acc-label">Войти</span><svg class="ms-acc-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.7-3.6 3.2-5.5 7.2-5.5"></path><path d="M12 14.5c4 0 6.5 1.9 7.2 5.5"></path></svg>';
     function paintAcc() {
       var label = acc.querySelector(".ms-acc-label");
