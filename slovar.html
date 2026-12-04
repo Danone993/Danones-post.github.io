@@ -118,6 +118,21 @@
   .book-page{padding-left:25px;padding-right:25px}
   .book-entry p{font-size:14px;line-height:1.55}
 }
+
+/* Tablet and desktop pages carry more entries without squeezing phone layouts */
+@media(min-width:601px) and (max-width:999px){
+  .book-page{min-height:690px;padding:34px 28px 24px}
+  .book-page h2{font-size:23px;margin-bottom:22px}
+  .book-entry{margin-bottom:18px;padding-bottom:18px}
+  .book-entry h3{font-size:17px}
+  .book-entry p{font-size:15px;line-height:1.65}
+  .book-page-inner{overflow:visible!important;max-height:none!important}
+}
+@media(min-width:1000px){
+  .book-page{min-height:720px}
+  .book-entry{margin-bottom:20px;padding-bottom:19px}
+  .book-entry p{font-size:15.5px;line-height:1.68}
+}
 </style></head><body class="ms-page"><header id="ms-header"></header><main class="glossary-wrap">
 <div class="glossary-head"><div class="ms-tag">Справочник проекта</div><h1>Словарь терминов</h1><p>Открывайте страницы, ищите понятия и листайте словарь как настоящую тетрадь. На вертикальном экране — одна страница, на горизонтальном — книжный разворот.</p></div>
 <div class="glossary-tools"><input id="gSearch" class="glossary-search" type="search" placeholder="Найти термин или объяснение…" aria-label="Поиск по словарю"><nav class="glossary-letters" id="gLetters" aria-label="Фильтр по первой букве"></nav></div>
@@ -153,11 +168,11 @@ const entries=[
 const list=document.getElementById("gBook"),left=document.getElementById("gLeft"),right=document.getElementById("gRight"),search=document.getElementById("gSearch"),letters=document.getElementById("gLetters"),flip=document.getElementById("gFlip"),flipFront=document.getElementById("gFlipFront"),flipBack=flip.querySelector(".backface"),counter=document.getElementById("gCounter"),prev=document.getElementById("gPrev"),next=document.getElementById("gNext"),corner=document.getElementById("gCorner");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let letter="",filtered=entries.slice(),page=0,busy=false,landscape=false,drag=null;
-const mobileQuery=()=>window.matchMedia("(max-width:760px), (orientation:portrait) and (max-width:900px)").matches;
-const perPage=()=>2,perSpread=()=>landscape?2:1;
-function pageHtml(items,n){return '<div class="book-page-inner"><h2>'+(n===0?"Словарь терминов":"Записи и определения")+'</h2>'+(items.length?items.map(x=>'<article class="book-entry" data-term="'+esc(x[0])+'"><h3>'+esc(x[0])+'</h3><p>'+esc(x[1])+'</p>'+(x[2]?'<a href="'+esc(x[2])+'">Читать связанный материал →</a>':'')+'</article>').join(""):'<div class="book-empty">На этой странице пока нет записей</div>')+'</div><div class="page-number">'+(Math.floor(n/2)+1)+'</div>'}
+const mobileQuery=()=>window.matchMedia("(max-width:600px)").matches;const spreadQuery=()=>window.matchMedia("(min-width:1000px), (min-width:700px) and (orientation:landscape)").matches;
+const perPage=()=>mobileQuery()?2:3,perSpread=()=>landscape?2:1;
+function pageHtml(items,n){return '<div class="book-page-inner"><h2>'+(n===0?"Словарь терминов":"Записи и определения")+'</h2>'+(items.length?items.map(x=>'<article class="book-entry" data-term="'+esc(x[0])+'"><h3>'+esc(x[0])+'</h3><p>'+esc(x[1])+'</p>'+(x[2]?'<a href="'+esc(x[2])+'">Читать связанный материал →</a>':'')+'</article>').join(""):'<div class="book-empty">На этой странице пока нет записей</div>')+'</div><div class="page-number">'+(Math.floor(n/perPage())+1)+'</div>'}
 function totalPages(){return Math.max(1,Math.ceil(filtered.length/(perPage()*perSpread())))}
-function render(){landscape=!mobileQuery();const pp=perPage(),spread=landscape?2:1,start=page*pp*spread;const first=filtered.slice(start,start+pp);left.className="book-page left"+(!landscape?" mobile-current":"");left.innerHTML=pageHtml(first,start);if(landscape){right.style.display="flex";right.innerHTML=pageHtml(filtered.slice(start+pp,start+pp*2),start+pp)}else{right.style.display="none"}counter.textContent=(page+1)+" / "+totalPages()+" · "+filtered.length+" терминов";prev.disabled=page<=0;next.disabled=page>=totalPages()-1;corner.disabled=next.disabled;flip.style.setProperty("--turn","0");flip.style.setProperty("--tilt","0");flip.classList.remove("dragging","settling","reverse")}
+function render(){landscape=spreadQuery();const pp=perPage(),spread=landscape?2:1,start=page*pp*spread;const first=filtered.slice(start,start+pp);left.className="book-page left"+(!landscape?" mobile-current":"");left.innerHTML=pageHtml(first,start);if(landscape){right.style.display="flex";right.innerHTML=pageHtml(filtered.slice(start+pp,start+pp*2),start+pp)}else{right.style.display="none"}counter.textContent=(page+1)+" / "+totalPages()+" · "+filtered.length+" терминов";prev.disabled=page<=0;next.disabled=page>=totalPages()-1;corner.disabled=next.disabled;flip.style.setProperty("--turn","0");flip.style.setProperty("--tilt","0");flip.classList.remove("dragging","settling","reverse")}
 function prepareFlip(dir){const pp=perPage(),start=page*pp*(landscape?2:1);if(dir>0){flipFront.innerHTML=pageHtml(landscape?filtered.slice(start+pp,start+pp*2):filtered.slice(start,start+pp),start+(landscape?pp:0));flipBack.innerHTML=pageHtml(landscape?filtered.slice(start+pp*2,start+pp*3):filtered.slice(start+pp,start+pp*2),start+(landscape?pp*2:pp));flip.style.left=landscape?"50%":"0";flip.style.width=landscape?"50%":"100%";flip.style.transformOrigin="left center"}else{flipFront.innerHTML=pageHtml(filtered.slice(start,start+pp),start);flipBack.innerHTML=pageHtml(filtered.slice(Math.max(0,start-pp),start),Math.max(0,start-pp));flip.style.left="0";flip.style.width=landscape?"50%":"100%";flip.style.transformOrigin="right center"}flip.style.setProperty("--turn","0");flip.style.setProperty("--tilt","0");flip.classList.toggle("reverse",dir<0);flip.classList.remove("settling");flip.classList.add("dragging")}
 function settle(dir,complete){if(!drag)return;const d=drag;drag=null;flip.classList.remove("dragging");flip.classList.add("settling");flip.style.transformOrigin=dir>0?"left center":"right center";flip.style.setProperty("--turn",complete?"1":"0");flip.style.setProperty("--tilt","0");busy=true;const finish=()=>{if(!busy)return;busy=false;if(complete)page=Math.max(0,Math.min(totalPages()-1,page+dir));render()};flip.addEventListener("transitionend",finish,{once:true});setTimeout(finish,560)}
 function beginDrag(e){if(busy||corner.disabled||e.button!==0&&e.pointerType==="mouse")return;e.preventDefault();const rect=list.getBoundingClientRect();const dir=1;prepareFlip(dir);drag={id:e.pointerId,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,rect,dir,lastX:e.clientX,lastT:performance.now(),velocity:0};corner.setPointerCapture(e.pointerId)}
@@ -168,7 +183,7 @@ function drawLetters(){const alphabet=[...new Set(entries.map(x=>x[0][0].toLocal
 letters.addEventListener("click",e=>{const b=e.target.closest("[data-letter]");if(!b)return;letter=b.dataset.letter;page=0;filtered=entries.filter(x=>!letter||x[0][0].toLocaleUpperCase("ru")===letter);drawLetters();render()});
 search.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase("ru");filtered=entries.filter(x=>(!letter||x[0][0].toLocaleUpperCase("ru")===letter)&&(!q||(x[0]+" "+x[1]).toLocaleLowerCase("ru").includes(q)));page=0;drawLetters();render()});
 prev.addEventListener("click",()=>go(-1));next.addEventListener("click",()=>go(1));corner.addEventListener("pointerdown",beginDrag);corner.addEventListener("pointermove",moveDrag);corner.addEventListener("pointerup",endDrag);corner.addEventListener("pointercancel",endDrag);
-window.addEventListener("resize",()=>{const was=landscape;landscape=!mobileQuery();if(was!==landscape){page=0;render()}});
+window.addEventListener("resize",()=>{const was=landscape;landscape=spreadQuery();if(was!==landscape){page=0;render()}});
 const params=new URLSearchParams(location.search),term=params.get("term");if(term){const q=term.toLocaleLowerCase("ru");const idx=entries.findIndex(x=>x[0].toLocaleLowerCase("ru")===q);if(idx>=0){filtered=entries.filter(x=>(x[0]+" "+x[1]).toLocaleLowerCase("ru").includes(q));search.value=term;page=0}}
 drawLetters();render();
 })();
