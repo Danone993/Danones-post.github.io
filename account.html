@@ -12,12 +12,39 @@ if(!st.user){location.replace(MS.loginUrl());return}
 const act=MS.isPremium();
 const {data:favs}=await sb.from("favorites").select("articles(id,slug,title,cover_url,access,source_url,published_at,categories(name))").eq("user_id",st.user.id).order("created_at",{ascending:false}).limit(4);
 const fl=(favs||[]).map(r=>r.articles).filter(Boolean);
-app.innerHTML=`<h1 class="ms-h1">Личный кабинет</h1><div class="ms-panel" style="max-width:640px;margin-bottom:20px">
+app.innerHTML=`<h1 class="ms-h1">Личный кабинет</h1>
+<div class="ms-panel" style="max-width:640px;margin-bottom:20px">
+<h2 style="margin:0 0 8px">Публичный ник</h2>
+<p style="margin:0 0 14px;color:var(--ms-muted);font-size:13px;line-height:1.55">Этот ник будут видеть другие читатели рядом с вашими комментариями. Его можно менять в любое время.</p>
+<form id="nicknameForm" style="display:grid;gap:10px;margin-bottom:22px">
+<label for="nicknameInput" style="font-size:13px;font-weight:700">Ваш ник</label>
+<input id="nicknameInput" type="text" minlength="2" maxlength="24" autocomplete="nickname" placeholder="Например, Читатель" required style="width:100%;box-sizing:border-box;padding:12px 14px;border:1px solid var(--ms-border);border-radius:12px;background:var(--ms-card);color:var(--ms-text);font:inherit">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><button class="ms-btn primary" id="nicknameSave" type="submit">Сохранить ник</button><span id="nicknameStatus" role="status" aria-live="polite" style="font-size:12px;color:var(--ms-muted)"></span></div>
+</form>
 <p style="margin:0 0 4px;color:var(--ms-muted);font-size:13px">Электронная почта</p><p style="margin:0 0 18px;font-weight:750">${esc(st.user.email)}</p>
 <p style="margin:0 0 4px;color:var(--ms-muted);font-size:13px">Статус</p><p style="margin:0 0 6px;font-weight:750">${act?'<span class="ms-tag prem">★ Premium</span>':"Обычный пользователь"}</p>
 ${act?`<p style="margin:0 0 18px;color:var(--ms-muted)">Активен до ${esc(fmtDate(MS.st.premiumUntil))}</p>`:'<p style="margin:0 0 18px"><a href="premium.html">Открыть Premium</a></p>'}
 <button class="ms-btn" id="out">Выйти из аккаунта</button></div>
 <h2>Избранное</h2>${fl.length?`<div class="ms-grid">${fl.map(MS.cardHTML).join("")}</div><p><a href="favorites.html">Всё избранное →</a></p>`:'<div class="ms-empty">Вы ещё ничего не сохранили. <a href="category.html">Найти материал</a></div>'}`;
+const nicknameForm=document.getElementById("nicknameForm"),nicknameInput=document.getElementById("nicknameInput"),nicknameSave=document.getElementById("nicknameSave"),nicknameStatus=document.getElementById("nicknameStatus");
+const {data:profile,error:profileError}=await sb.from("profiles").select("nickname").eq("id",st.user.id).maybeSingle();
+if(profileError){nicknameStatus.textContent="Не удалось загрузить ник. Обновите страницу."}
+else if(profile&&profile.nickname){nicknameInput.value=profile.nickname}
+nicknameForm.onsubmit=async event=>{
+ event.preventDefault();
+ const nickname=nicknameInput.value.trim().replace(/\\s+/g," ");
+ if(nickname.length<2||nickname.length>24){nicknameStatus.textContent="Ник должен содержать от 2 до 24 символов.";return}
+ nicknameSave.disabled=true;nicknameStatus.textContent="Сохраняем…";
+ const {error}=await sb.from("profiles").upsert({id:st.user.id,nickname,updated_at:new Date().toISOString()},{onConflict:"id"});
+ nicknameSave.disabled=false;
+ if(error){
+  nicknameStatus.textContent=error.code==="23505"?"Этот ник уже занят. Выберите другой.":error.code==="23514"?"Ник должен содержать от 2 до 24 символов.":"Не удалось сохранить ник. Попробуйте ещё раз.";
+  console.warn("Profile nickname save:",error);return;
+ }
+ const commentsUpdate=await sb.from("article_comments").update({author_name:nickname}).eq("author_id",st.user.id);
+ nicknameStatus.textContent=commentsUpdate.error?"Ник сохранён. Старые комментарии обновятся позже.":"Ник сохранён. Он будет показан и в ваших прежних комментариях.";
+ if(commentsUpdate.error)console.warn("Comment nickname update:",commentsUpdate.error);
+};
 document.getElementById("out").onclick=async()=>{await sb.auth.signOut();location.href="index.html"};
 
 })();
