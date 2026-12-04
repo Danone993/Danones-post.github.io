@@ -121,21 +121,21 @@ if(ratingBox){
    const own=rows.find(row=>row.visitor_id===visitorId()),voted=!!own;
    if(voted)store.set(votedKey(postId),own.rating);else store.remove(votedKey(postId));
    ratingBox.classList.toggle("voted",voted);
-   stars.forEach(button=>{const selected=Number(button.dataset.rating);button.disabled=voted;button.classList.toggle("active",voted&&selected===Number(own?.rating))});
+   stars.forEach(button=>{const selected=Number(button.dataset.rating),current=Number(own?.rating||0);button.disabled=voted;button.classList.toggle("active",voted&&selected<=current);button.setAttribute("aria-pressed",voted&&selected<=current?"true":"false")});
    status.textContent=voted?"Вы уже оценили эту публикацию.":"Один голос с одного браузера";
   }catch(error){summary.textContent="Оценки временно недоступны";status.textContent="Не удалось загрузить оценки. "+(error.name==="AbortError"?"Превышено время ожидания.":"");console.warn("Article rating load:",error)}
  };
  stars.forEach(button=>button.addEventListener("click",async()=>{
   if(button.disabled||store.get(votedKey(postId)))return;
   const rating=Number(button.dataset.rating);if(!Number.isInteger(rating)||rating<1||rating>5)return;
-  stars.forEach(b=>{b.disabled=true;b.classList.toggle("active",Number(b.dataset.rating)===rating)});
+  stars.forEach(b=>{const selected=Number(b.dataset.rating);b.disabled=true;b.classList.toggle("active",selected<=rating);b.setAttribute("aria-pressed",selected<=rating?"true":"false")});
   status.textContent="Сохраняем оценку…";
   try{
    const response=await fetchRating(REST+"/post_ratings",{method:"POST",headers:{...ratingHeaders,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({post_id:postId,rating,visitor_id:visitorId()})});
    if(response.status===409){await loadRating();return}
    store.set(votedKey(postId),rating);status.textContent="Спасибо за оценку!";
    await loadRating();
-  }catch(error){stars.forEach(b=>{b.disabled=false;b.classList.remove("active")});status.textContent="Не удалось сохранить оценку. Попробуйте ещё раз.";console.warn("Article rating submit:",error)}
+  }catch(error){stars.forEach(b=>{b.disabled=false;b.classList.remove("active");b.setAttribute("aria-pressed","false")});status.textContent="Не удалось сохранить оценку. Попробуйте ещё раз.";console.warn("Article rating submit:",error)}
  }));
  loadRating();
 }
