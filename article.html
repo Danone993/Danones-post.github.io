@@ -88,22 +88,94 @@ const updateReadProgress=()=>{if(!readBody||!articleElement||d.locked)return;
 window.addEventListener("scroll",updateReadProgress,{passive:true});
 window.addEventListener("resize",updateReadProgress);
 updateReadProgress();
-// Neural audio playback. Live rate/volume controls and seamless voice switching.
-const speakBtn=document.getElementById("mpSpeak"),stopSpeakBtn=document.getElementById("mpStopSpeak");
-const audioStatus=document.getElementById("mpAudioStatus"),audioProgress=document.getElementById("mpAudioProgress"),audioProgressText=document.getElementById("mpAudioProgressText");
-const voiceSelect=document.getElementById("mpVoice"),rateSelect=document.getElementById("mpSpeechRate"),volumeSelect=document.getElementById("mpAudioVolume");
-const audioA=document.getElementById("mpNarration"),audioB=document.getElementById("mpNarrationAlt"),seekSelect=document.getElementById("mpAudioSeek");
+// Neural audio playback: preserve playback during setting changes.
+const speakBtn=document.getElementById("mpSpeak");
+const stopSpeakBtn=document.getElementById("mpStopSpeak");
+const audioStatus=document.getElementById("mpAudioStatus");
+const audioProgress=document.getElementById("mpAudioProgress");
+const audioProgressText=document.getElementById("mpAudioProgressText");
+const voiceSelect=document.getElementById("mpVoice");
+const rateSelect=document.getElementById("mpSpeechRate");
+const volumeSelect=document.getElementById("mpAudioVolume");
+const audioA=document.getElementById("mpNarration");
+const audioB=document.getElementById("mpNarrationAlt");
+const seekSelect=document.getElementById("mpAudioSeek");
 if(speakBtn&&stopSpeakBtn&&audioA&&audioB){
- const voiceNames={ru_bogdan:"Богдан · ведущий",ru_dmitriy:"Дмитрий · ведущий"};
- let activeAudio=audioA,standbyAudio=audioB,sourceToken=0,hasSource=false,fadeFrame=0,currentVoice=voiceSelect.value||"ru_bogdan",masterVolume=Number(volumeSelect.value||1);
- const audioUrl=voice=>"audio/"+encodeURIComponent(slug)+"-"+voice+".mp3";
- const fmtTime=value=>{if(!Number.isFinite(value)||value<0)return "--:--";const s=Math.floor(value);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
- const setStatus=value=>{if(audioStatus)audioStatus.textContent=value};
- const updateAudio=()=>{const duration=activeAudio.duration||0,current=activeAudio.currentTime||0,pct=duration?Math.min(100,current/duration*100):0;if(audioProgress)audioProgress.style.width=pct+"%";if(seekSelect&&duration)seekSelect.value=String(Math.round(current/duration*1000));if(audioProgressText)audioProgressText.textContent=fmtTime(current)+" / "+fmtTime(duration);speakBtn.textContent=activeAudio.paused?"▶ Слушать":"Ⅱ Пауза";stopSpeakBtn.disabled=!hasSource||(!activeAudio.currentTime&&activeAudio.paused)};
- const attachEvents=audio=>{audio.addEventListener("timeupdate",()=>{if(audio===activeAudio)updateAudio()});audio.addEventListener("durationchange",()=>{if(audio===activeAudio)updateAudio()});audio.addEventListener("play",()=>{if(audio===activeAudio){setStatus(voiceNames[currentVoice]||"Воспроизведение");updateAudio()}});audio.addEventListener("pause",()=>{if(audio===activeAudio)updateAudio()});audio.addEventListener("ended",()=>{if(audio===activeAudio){updateAudio();setStatus("Озвучивание завершено")}})};
- attachEvents(audioA);attachEvents(audioB);
- const switchVoice=voice=>{if(!voiceNames[voice]||voice===currentVoice&&hasSource)return;const token=++sourceToken;if(fadeFrame){cancelAnimationFrame(fadeFrame);fadeFrame=0;standbyAudio.pause();standbyAudio.volume=masterVolume}const old=activeAudio,next=standbyAudio,position=old.currentTime||0,wasPlaying=hasSource&&!old.paused&&!old.ended;setStatus("Подготавливаем переключение голоса…");next.pause();next.src=audioUrl(voice);next.load();next.addEventListener("loadedmetadata",()=>{if(token!==sourceToken)return;try{next.currentTime=Number.isFinite(next.duration)?Math.min(position,Math.max(0,next.duration-0.05)):position}catch(_){}next.playbackRate=Number(rateSelect.value||1);if(wasPlaying){next.volume=0;next.play().then(()=>{if(token!==sourceToken){next.pause();return}activeAudio=next;standbyAudio=old;currentVoice=voice;hasSource=true;const started=performance.now(),duration=280,oldStart=old.volume;const fade=now=>{if(token!==sourceToken)return;const t=Math.min(1,(now-started)/duration);activeAudio.volume=masterVolume*t;standbyAudio.volume=oldStart*(1-t);updateAudio();if(t<1)fadeFrame=requestAnimationFrame(fade);else{standbyAudio.pause();standbyAudio.volume=masterVolume;fadeFrame=0}};fadeFrame=requestAnimationFrame(fade);setStatus(voiceNames[voice])}).catch(()=>{if(token!==sourceToken)return;next.pause();next.volume=masterVolume;voiceSelect.value=currentVoice;setStatus("Не удалось переключить дорожку; текущая озвучка продолжается")})}else{old.pause();old.volume=masterVolume;next.volume=masterVolume;activeAudio=next;standbyAudio=old;currentVoice=voice;hasSource=true;setStatus(voiceNames[voice]);updateAudio()}},{once:true});next.addEventListener("error",()=>{if(token!==sourceToken)return;voiceSelect.value=currentVoice;setStatus("Эта дорожка ещё готовится. Текущая озвучка не остановлена.")},{once:true})};
- if(d.locked){speakBtn.disabled=true;stopSpeakBtn.disabled=true;setStatus("Озвучка полного текста доступна после открытия публикации")}else{switchVoice(currentVoice);speakBtn.addEventListener("click",()=>{if(!hasSource){switchVoice(voiceSelect.value||currentVoice);return}if(activeAudio.paused)activeAudio.play().then(()=>setStatus(voiceNames[currentVoice])).catch(()=>setStatus("Не удалось запустить воспроизведение"));else{activeAudio.pause();standbyAudio.pause();if(fadeFrame){cancelAnimationFrame(fadeFrame);fadeFrame=0}activeAudio.volume=masterVolume;standbyAudio.volume=masterVolume}});stopSpeakBtn.addEventListener("click",()=>{if(!hasSource)return;activeAudio.pause();standbyAudio.pause();if(fadeFrame){cancelAnimationFrame(fadeFrame);fadeFrame=0}activeAudio.volume=masterVolume;standbyAudio.volume=masterVolume;activeAudio.currentTime=0;updateAudio();setStatus("Воспроизведение остановлено")});voiceSelect.addEventListener("change",()=>switchVoice(voiceSelect.value));rateSelect.addEventListener("change",()=>{const rate=Number(rateSelect.value||1);activeAudio.playbackRate=rate;standbyAudio.playbackRate=rate;setStatus("Скорость изменена · воспроизведение продолжается")});volumeSelect.addEventListener("input",()=>{masterVolume=Number(volumeSelect.value);activeAudio.volume=masterVolume;if(!fadeFrame)standbyAudio.volume=masterVolume});seekSelect.addEventListener("input",()=>{if(hasSource&&Number.isFinite(activeAudio.duration))activeAudio.currentTime=activeAudio.duration*(Number(seekSelect.value)/1000)})}
+ const names={ru_bogdan:"Богдан · ведущий",ru_dmitriy:"Дмитрий · ведущий"};
+ let active=audioA,standby=audioB,voice=voiceSelect.value||"ru_bogdan",loaded=false,token=0,volume=1,fade=0;
+ const url=v=>"audio/"+encodeURIComponent(slug)+"-"+v+".mp3";
+ const status=t=>{audioStatus.textContent=t};
+ const time=t=>{if(!Number.isFinite(t)||t<0)return "--:--";t=Math.floor(t);return String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")};
+ const update=()=>{
+  const duration=active.duration||0,current=active.currentTime||0;
+  audioProgress.style.width=(duration?Math.min(100,current/duration*100):0)+"%";
+  if(duration)seekSelect.value=String(Math.round(current/duration*1000));
+  audioProgressText.textContent=time(current)+" / "+time(duration);
+  speakBtn.textContent=active.paused?"▶ Слушать":"Ⅱ Пауза";
+  stopSpeakBtn.disabled=!loaded;
+ };
+ const attach=a=>{
+  ["timeupdate","durationchange","play","pause","ended"].forEach(event=>a.addEventListener(event,()=>{if(a===active)update()}));
+ };
+ attach(audioA);attach(audioB);
+ const switchVoice=nextVoice=>{
+  if(!names[nextVoice]||(nextVoice===voice&&loaded))return;
+  const myToken=++token;
+  if(fade){cancelAnimationFrame(fade);fade=0;standby.pause();standby.volume=volume}
+  const old=active,next=standby,position=old.currentTime||0,playing=loaded&&!old.paused&&!old.ended;
+  status("Загружаем выбранный голос…");
+  next.pause();next.src=url(nextVoice);next.load();
+  const ready=()=>{
+   if(myToken!==token)return;
+   try{next.currentTime=Math.min(position,Math.max(0,next.duration-0.05))}catch(_){}
+   next.playbackRate=Number(rateSelect.value||1);
+   if(!playing){
+    old.pause();next.volume=volume;active=next;standby=old;voice=nextVoice;loaded=true;status(names[voice]);update();return;
+   }
+   next.volume=0;
+   next.play().then(()=>{
+    if(myToken!==token){next.pause();return}
+    active=next;standby=old;voice=nextVoice;loaded=true;
+    const began=performance.now(),oldVolume=old.volume;
+    const step=now=>{
+     if(myToken!==token)return;
+     const p=Math.min(1,(now-began)/300);
+     active.volume=volume*p;standby.volume=oldVolume*(1-p);update();
+     if(p<1)fade=requestAnimationFrame(step);
+     else{standby.pause();standby.volume=volume;fade=0}
+    };
+    fade=requestAnimationFrame(step);status(names[voice]);
+   }).catch(()=>{if(myToken===token){next.pause();next.volume=volume;voiceSelect.value=voice;status("Не удалось сменить голос; текущая дорожка продолжает играть")}});
+  };
+  next.addEventListener("loadedmetadata",ready,{once:true});
+  next.addEventListener("error",()=>{if(myToken===token){voiceSelect.value=voice;status("Дорожка этого голоса пока недоступна") }},{once:true});
+ };
+ if(d.locked){speakBtn.disabled=true;stopSpeakBtn.disabled=true;status("Озвучка доступна после открытия публикации")}
+ else{
+  switchVoice(voice);
+  speakBtn.addEventListener("click",()=>{
+   if(!loaded){switchVoice(voiceSelect.value||voice);return}
+   if(active.paused)active.play().catch(()=>status("Не удалось запустить воспроизведение"));
+   else{active.pause();standby.pause();if(fade){cancelAnimationFrame(fade);fade=0}active.volume=volume;standby.volume=volume}
+  });
+  stopSpeakBtn.addEventListener("click",()=>{
+   if(!loaded)return;
+   active.pause();standby.pause();if(fade){cancelAnimationFrame(fade);fade=0}
+   active.volume=volume;standby.volume=volume;active.currentTime=0;update();status("Воспроизведение остановлено");
+  });
+  voiceSelect.addEventListener("change",()=>switchVoice(voiceSelect.value));
+  rateSelect.addEventListener("change",()=>{
+   const rate=Number(rateSelect.value||1);active.playbackRate=rate;standby.playbackRate=rate;
+   status("Скорость изменена · воспроизведение продолжается");
+  });
+  volumeSelect.addEventListener("input",()=>{
+   volume=Number(volumeSelect.value);active.volume=volume;if(!fade)standby.volume=volume;
+  });
+  seekSelect.addEventListener("input",()=>{
+   if(loaded&&Number.isFinite(active.duration))active.currentTime=active.duration*Number(seekSelect.value)/1000;
+  });
+ }
+}
 if(readBody&&!d.locked){readBody.querySelectorAll(".mp-quiz").forEach((quiz,index)=>{let options=[];try{options=JSON.parse(quiz.dataset.options||"[]")}catch(_){}const answer=Number(quiz.dataset.answer),question=quiz.dataset.question||"Проверьте себя",explanation=quiz.dataset.explanation||"";if(!Array.isArray(options)||options.length<2||answer<0||answer>=options.length){quiz.remove();return}quiz.innerHTML="";const heading=document.createElement("h3");heading.textContent="🧠 "+question;quiz.appendChild(heading);const group=document.createElement("div");group.className="mp-quiz-options";options.forEach((option,i)=>{const label=document.createElement("label");label.className="mp-quiz-option";const input=document.createElement("input");input.type="radio";input.name="mp-quiz-"+index;input.value=String(i);const span=document.createElement("span");span.textContent=String(option);label.append(input,span);group.appendChild(label)});quiz.appendChild(group);const check=document.createElement("button");check.type="button";check.className="mp-quiz-check";check.textContent="Проверить ответ";quiz.appendChild(check);const result=document.createElement("p");result.className="mp-quiz-result";result.setAttribute("aria-live","polite");quiz.appendChild(result);check.addEventListener("click",()=>{const selected=group.querySelector("input:checked");if(!selected){result.className="mp-quiz-result";result.textContent="Сначала выберите вариант ответа.";return}const ok=Number(selected.value)===answer;result.className="mp-quiz-result "+(ok?"good":"bad");result.textContent=(ok?"Верно! ":"Не совсем. ")+(explanation||"Правильный вариант: "+options[answer]);check.disabled=true;group.querySelectorAll("input").forEach(input=>input.disabled=true)})})}
 
 if(a.cover_url){document.querySelectorAll("#body img").forEach(i=>{if(i.getAttribute("src")===a.cover_url){const f=i.closest("figure");(f||i).remove()}})}
