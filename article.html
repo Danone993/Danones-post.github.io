@@ -171,13 +171,18 @@ if(ratingBox){
 // Комментарии к публикации. Чтение открыто всем, отправка — только после входа.
 const commentsRoot=document.getElementById("articleComments");
 if(commentsRoot){
+ // Resolve the database UUID explicitly; MS.fetchArticle can omit it.
+ const {data:commentArticle,error:commentArticleError}=await sb.from("articles").select("id").eq("slug",slug).maybeSingle();
+ const commentArticleId=commentArticle&&commentArticle.id;
+ if(commentArticleError||!commentArticleId){console.warn("Comment article lookup:",commentArticleError);document.getElementById("commentsList").innerHTML='<div class="comment-empty">Не удалось определить публикацию для комментариев. Обновите страницу позже.</div>';}
+
  const composer=document.getElementById("commentComposer");
  const list=document.getElementById("commentsList");
  const count=document.getElementById("commentsCount");
  const loginNext=encodeURIComponent(location.pathname+location.search+location.hash);
  const dateLabel=value=>{try{return new Date(value).toLocaleString("ru-RU",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})}catch(_){return ""}};
  const feedback=(message)=>{const node=document.getElementById("commentFeedback");if(node)node.textContent=message||""};
- if(st.user){
+ if(st.user&&commentArticleId){
   composer.innerHTML='<form class="comment-composer" id="commentForm"><textarea id="commentInput" maxlength="2000" placeholder="Напишите комментарий…" aria-label="Текст комментария" required></textarea><div class="comment-compose-bottom"><span class="comment-counter" id="commentCounter">0 / 2000</span><button class="ms-btn primary" id="commentSubmit" type="submit">Опубликовать</button></div><div class="comment-feedback" id="commentFeedback" aria-live="polite"></div></form>';
   const input=document.getElementById("commentInput"),counter=document.getElementById("commentCounter"),form=document.getElementById("commentForm"),submit=document.getElementById("commentSubmit");
   input.addEventListener("input",()=>{counter.textContent=input.value.length+" / 2000"});
@@ -189,7 +194,7 @@ if(commentsRoot){
    submit.disabled=true;feedback("Публикуем комментарий…");
    try{
     // author_id задаётся БД через auth.uid(), чтобы значение гарантированно совпадало с RLS.
-    const {error}=await sb.from("article_comments").insert({article_id:a.id,content});
+    const {error}=await sb.from("article_comments").insert({article_id:commentArticleId,content});
     submit.disabled=false;
     if(error){
      const code=String(error.code||"");
@@ -203,12 +208,12 @@ if(commentsRoot){
     console.warn("Article comment unexpected error:",error);
    }
   });
- }else{
+ }else if(!st.user){
   composer.innerHTML='<div class="comment-login"><p>Чтобы оставить комментарий, войдите в аккаунт.</p><a class="ms-btn primary" href="login.html?next='+loginNext+'">Войти</a></div>';
  }
  async function loadComments(){
   list.innerHTML='<div class="comment-empty">Загружаем комментарии…</div>';
-  const {data,error}=await sb.from("article_comments").select("id,author_id,author_name,content,created_at").eq("article_id",a.id).order("created_at",{ascending:false}).limit(100);
+  const {data,error}=await sb.from("article_comments").select("id,author_id,author_name,content,created_at").eq("article_id",commentArticleId).order("created_at",{ascending:false}).limit(100);
   if(error){list.innerHTML='<div class="comment-empty">Комментарии временно недоступны. Обновите страницу позже.</div>';console.warn("Article comments load:",error);return}
   const rows=Array.isArray(data)?data:[];
   count.textContent=String(rows.length);
@@ -229,7 +234,7 @@ if(commentsRoot){
    item.append(meta,body);list.append(item);
   });
  }
- await loadComments();
+ if(commentArticleId) await loadComments();
 }
 
 const cats=await MS.categories(),c=cats.find(x=>x.slug===cat.slug);
