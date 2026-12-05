@@ -49,6 +49,7 @@ tg-emoji{display:inline-block;vertical-align:-.16em;font-size:1.2em;line-height:
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
 <script src="ms.js?v=2"></script>
+<script src="ms-language.js?v=1"></script>
 <script>
 (async()=>{const {sb,st,esc,fmtDate}=MS;await MS.ready;
 
@@ -70,38 +71,44 @@ app.innerHTML=`<article><div style="max-width:720px;margin:0 auto 22px"><div cla
 ${a.cover_url?`<img class="ms-cover" style="max-width:960px;margin:0 auto 28px;border-radius:22px;aspect-ratio:16/9" src="${esc(a.cover_url)}" alt="${esc(a.cover_alt||"")}">`:""}
 <section class="mp-audio-player" id="mpAudioPlayer" aria-label="Озвучивание публикации"><audio id="mpNarration" preload="metadata"></audio><audio id="mpNarrationAlt" preload="metadata"></audio><div class="mp-audio-top"><div class="mp-audio-icon">♫</div><div class="mp-audio-heading"><strong>Озвучивание публикации</strong><span id="mpAudioStatus">Нейросетевой голос · бесплатно</span></div><span class="mp-reading-status" id="mpReadStatus">Прогресс чтения: 0%</span></div><div class="mp-audio-controls"><button type="button" class="mp-audio-main" id="mpSpeak">▶ Слушать</button><button type="button" class="mp-audio-secondary" id="mpStopSpeak" disabled>■ С начала</button><label class="mp-audio-setting">Голос<select id="mpVoice"><option value="ru_bogdan">Биба</option><option value="ru_dmitriy">Боба</option></select></label><label class="mp-audio-setting">Скорость<select id="mpSpeechRate"><option value="0.8">0,8×</option><option value="0.9">0,9×</option><option value="1" selected>1×</option><option value="1.1">1,1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><label class="mp-audio-setting">Громкость<input id="mpAudioVolume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Громкость" style="width:82px;accent-color:var(--ms-accent)"></label></div><div class="mp-audio-progress" style="height:8px;cursor:pointer;position:relative" id="mpAudioSeekTrack"><input id="mpAudioSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="Позиция воспроизведения" style="position:absolute;inset:-8px 0;width:100%;height:24px;opacity:0;cursor:pointer"><span id="mpAudioProgress"></span></div><div class="mp-audio-foot"><span id="mpAudioProgressText">00:00 / --:--</span><span>Настройки не прерывают воспроизведение</span></div></section><div id="toc"></div><div class="ms-prose${d.locked?" ms-fade":""}" id="body">${bodyHTML}</div>${gate}</article><section class="rating-box" id="articleRating" data-rating-post-id="${esc((a.published_at||"").slice(0,10)||a.slug)}" aria-label="Оценка публикации"><div class="rating-info"><div class="rating-title">Оценить пост</div><div class="rating-summary">Проверяем оценки…</div></div><div class="rating-stars" role="group" aria-label="Оценка от 1 до 5">${[1,2,3,4,5].map(n=>`<button class="rating-star" type="button" data-rating="${n}" aria-label="${n} из 5">★</button>`).join("")}</div><div class="rating-status" aria-live="polite">Один голос с одного браузера</div></section><section class="comments-wrap" id="articleComments" aria-label="Комментарии к публикации"><div class="comments-head"><h2>Комментарии</h2><span class="comments-count" id="commentsCount">0</span></div><p class="comments-intro">Обсудите материал или поясните свою оценку. Пожалуйста, сохраняйте уважительный тон.</p><div id="commentComposer"></div><div class="comment-list" id="commentsList"><div class="comment-empty">Загружаем комментарии…</div></div></section><section id="rel" style="margin-top:50px"></section>`;
 
-// Ручная локализация: загружаем только подготовленный перевод для этой публикации.
+// Article text uses a manually prepared translation file. The site-wide language control drives it.
 const titleNode=document.getElementById("articleTitle");
 const subtitleNode=document.getElementById("articleSubtitle");
+let articleTranslationAvailable=false;
 if(a.access==="free"&&titleNode){
  try{
   const trResponse=await fetch("translations/en/"+encodeURIComponent(slug)+".json",{cache:"no-cache"});
   if(trResponse.ok){
    const tr=await trResponse.json();
    if(tr&&tr.title&&tr.body_html){
-    const langButton=document.createElement("button");
-    langButton.type="button";langButton.className="ms-btn";langButton.textContent="EN";
-    langButton.setAttribute("aria-label","Switch article language to English");
-    const metaRow=app.querySelector("article .ms-row");
-    if(metaRow)metaRow.appendChild(langButton);
+    articleTranslationAvailable=true;
     const original={title:a.title,subtitle:a.subtitle||"",body:bodyHTML};
-    let english=false;
-    langButton.addEventListener("click",()=>{
-     english=!english;
+    const applyArticleLanguage=language=>{
+     const english=language==="en";
      titleNode.textContent=english?tr.title:original.title;
-     if(subtitleNode)subtitleNode.textContent=english?tr.subtitle:original.subtitle;
-     readBody.innerHTML=english?clean(tr.body_html):original.body;
-     document.documentElement.lang=english?"en":"ru";
+     if(subtitleNode)subtitleNode.textContent=english?(tr.subtitle||""):original.subtitle;
+     const bodyEl=document.getElementById("body");
+     if(bodyEl)bodyEl.innerHTML=english?clean(tr.body_html):original.body;
      document.title=(english?tr.title:original.title)+" — "+(english?"Danone's Post":"Молдавская прослушка");
      md.content=english?(tr.subtitle||""):a.seo_description||a.subtitle||"";
-     langButton.textContent=english?"RU":"EN";
-     langButton.setAttribute("aria-label",english?"Switch article language to Russian":"Switch article language to English");
-     if(typeof MS.initCharts==="function")MS.initCharts(readBody);
-     updateReadProgress();
-    });
+     if(bodyEl&&typeof MS.initCharts==="function")MS.initCharts(bodyEl);
+    };
+    if(window.MSLanguage)window.MSLanguage.registerArticle(applyArticleLanguage);
+    document.addEventListener("ms:language",event=>applyArticleLanguage(event.detail.language));
    }
   }
  }catch(_){}
+}
+if(!articleTranslationAvailable){
+ const notice=document.createElement("p");
+ notice.id="articleTranslationNotice";
+ notice.className="ms-lead";
+ notice.style.cssText="max-width:720px;margin:12px auto 18px;font-size:13px";
+ notice.textContent="English translation for this article is being prepared. The original Russian text is shown below.";
+ const prose=document.getElementById("body");
+ if(prose)prose.parentNode.insertBefore(notice,prose);
+ document.addEventListener("ms:language",event=>{notice.hidden=event.detail.language!=="en"});
+ if(window.MSLanguage)notice.hidden=window.MSLanguage.language!=="en";
 }
 // Прогресс чтения, озвучивание и интерактивные мини-тесты.
 const readBody=document.getElementById("body"),progressFill=document.querySelector("#mpReadProgress span"),readStatus=document.getElementById("mpReadStatus");
