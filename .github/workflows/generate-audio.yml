@@ -45,8 +45,8 @@ jobs:
           SUPABASE_PUBLISHABLE_KEY: sb_publishable_tMdL5NeAF9g2ikjt_LFNSg_wzvDm37e
         run: |
           ARGS=()
-          if [ -n "\${{ inputs.slug }}" ]; then ARGS+=(--slug "\${{ inputs.slug }}"); fi
-          if [ "\${{ inputs.force }}" = "true" ]; then ARGS+=(--force); fi
+          if [ -n "${{ inputs.slug }}" ]; then ARGS+=(--slug "${{ inputs.slug }}"); fi
+          if [ "${{ inputs.force }}" = "true" ]; then ARGS+=(--force); fi
           python scripts/generate_audio.py "\${ARGS[@]}"
       - name: Commit generated audio
         run: |
