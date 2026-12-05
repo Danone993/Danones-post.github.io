@@ -104,10 +104,20 @@ if(!articleTranslationAvailable){
  notice.id="articleTranslationNotice";
  notice.className="ms-lead";
  notice.style.cssText="max-width:720px;margin:12px auto 18px;font-size:13px";
- notice.textContent="English translation for this article is being prepared. The original Russian text is shown below.";
+ notice.textContent="The full English translation of this article is in progress. The original Russian text is shown below.";
  const prose=document.getElementById("body");
  if(prose)prose.parentNode.insertBefore(notice,prose);
- document.addEventListener("ms:language",event=>{notice.hidden=event.detail.language!=="en"});
+ const fallbackMeta=window.MSLanguage&&window.MSLanguage.articleMeta(slug);
+ const originalTitle=a.title,originalSubtitle=a.subtitle||"";
+ const applyFallbackMeta=language=>{
+  const english=language==="en"&&fallbackMeta;
+  titleNode.textContent=english?fallbackMeta[0]:originalTitle;
+  if(subtitleNode)subtitleNode.textContent=english?(fallbackMeta[1]||""):originalSubtitle;
+  document.title=(english?fallbackMeta[0]:originalTitle)+" — "+(english?"Danone's Post":"Молдавская прослушка");
+  notice.hidden=language!=="en";
+ };
+ if(window.MSLanguage)window.MSLanguage.registerArticle(applyFallbackMeta);
+ document.addEventListener("ms:language",event=>applyFallbackMeta(event.detail.language));
  if(window.MSLanguage)notice.hidden=window.MSLanguage.language!=="en";
 }
 // Прогресс чтения, озвучивание и интерактивные мини-тесты.
