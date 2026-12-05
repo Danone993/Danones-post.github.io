@@ -162,7 +162,7 @@ def main():
         if child.is_dir() and child.name not in wanted:
             shutil.rmtree(child)
     archive_rows = "\n".join(
-        '<li><a href="' + esc(url.replace(SITE, "")) + '">' + esc(title) + '</a>' +
+        '<li><a href="../article.html?a=' + esc(urllib.parse.unquote(url.rstrip("/").rsplit("/", 1)[-1])) + '">' + esc(title) + '</a>' +
         ('<p>' + esc(description) + '</p>' if description else '') + '</li>'
         for title, description, url in links
     )
