@@ -52,8 +52,13 @@ def render_article(item):
     slug = item["slug"]
     title = item.get("seo_title") or item.get("title") or "Публикация"
     subtitle = item.get("subtitle") or ""
-    body_rows = item.get("article_bodies") or []
-    body = body_rows[0].get("body_html") if body_rows and isinstance(body_rows, list) else ""
+    body_rows = item.get("article_bodies") or {}
+    if isinstance(body_rows, list):
+        body = body_rows[0].get("body_html") if body_rows else ""
+    elif isinstance(body_rows, dict):
+        body = body_rows.get("body_html") or ""
+    else:
+        body = ""
     if not body:
         return None
     description = item.get("seo_description") or subtitle or plain_text(body)[:180]
