@@ -47,7 +47,7 @@ jobs:
           ARGS=()
           if [ -n "${{ inputs.slug }}" ]; then ARGS+=(--slug "${{ inputs.slug }}"); fi
           if [ "${{ inputs.force }}" = "true" ]; then ARGS+=(--force); fi
-          python scripts/generate_audio.py "\${ARGS[@]}"
+          python scripts/generate_audio.py "${ARGS[@]}"
       - name: Commit generated audio
         run: |
           git config user.name "github-actions[bot]"
