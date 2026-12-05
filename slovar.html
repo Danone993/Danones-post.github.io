@@ -220,5 +220,5 @@ window.addEventListener("resize",()=>{const was=landscape;landscape=spreadQuery(
 const params=new URLSearchParams(location.search),term=params.get("term");if(term){const q=term.toLocaleLowerCase("ru");const idx=entries.findIndex(x=>x[0].toLocaleLowerCase("ru")===q);if(idx>=0){filtered=entries.filter(x=>(x[0]+" "+x[1]).toLocaleLowerCase("ru").includes(q));search.value=term;page=0}}
 drawLetters();render();
 })();
-</script><script src="ms-language.js?v=1"></script>
+</script><script src="ms-language.js?v=2"></script>
 </body></html>
