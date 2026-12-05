@@ -1,0 +1,59 @@
+name: Generate article narration
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Optional article slug (empty = all published free articles)"
+        required: false
+        type: string
+      force:
+        description: "Regenerate existing audio"
+        required: false
+        default: false
+        type: boolean
+  schedule:
+    - cron: "23 */6 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/generate_audio.py"
+      - ".github/workflows/generate-audio.yml"
+      - "article.html"
+permissions:
+  contents: write
+concurrency:
+  group: article-narration
+  cancel-in-progress: false
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install audio tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy
+          python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Generate free-article MP3 tracks
+        env:
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_tMdL5NeAF9g2ikjt_LFNSg_wzvDm37e
+        run: |
+          ARGS=()
+          if [ -n "\${{ inputs.slug }}" ]; then ARGS+=(--slug "\${{ inputs.slug }}"); fi
+          if [ "\${{ inputs.force }}" = "true" ]; then ARGS+=(--force); fi
+          python scripts/generate_audio.py "\${ARGS[@]}"
+      - name: Commit generated audio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio/
+          if ! git diff --cached --quiet; then
+            git commit -m "Generate neural narration for free articles"
+            git push
+          fi
