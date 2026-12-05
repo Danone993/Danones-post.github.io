@@ -111,4 +111,5 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.user)lo
 addEventListener("hashchange",route);
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 load().then(route).catch(()=>{v.innerHTML='<div class="card">Не удалось загрузить данные. Проверьте соединение.</div>'});
-</script></body></html>
+</script><script src="ms-language.js?v=1"></script>
+</body></html>
