@@ -4,6 +4,7 @@ import argparse, hashlib, html, json, os, re, subprocess, tempfile, urllib.parse
 from html.parser import HTMLParser
 from pathlib import Path
 import numpy as np
+import omegaconf  # Required by the Silero torch.hub loader
 import torch
 from scipy.io import wavfile
 
