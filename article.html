@@ -42,8 +42,53 @@ tg-emoji{display:inline-block;vertical-align:-.16em;font-size:1.2em;line-height:
 @media(max-width:600px){.comments-wrap{padding:17px;border-radius:17px;margin-top:28px}.comment-compose-bottom{align-items:flex-start;flex-direction:column}.comment-compose-bottom .ms-btn{width:100%;justify-content:center}.comment-login{align-items:flex-start;flex-direction:column}}
 
 @media(prefers-reduced-motion:reduce){.rating-star{transition:none}}
+</style></head>
+<body class="ms-page"><div id="mpReadProgress" aria-hidden="true"><span></span></div><header id="ms-header"></header><main class="ms-wrap" id="app" aria-live="polite"></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+<script src="ms.js?v=2"></script>
+<script>
+(async()=>{const {sb,st,esc,fmtDate}=MS;await MS.ready;
 
-// Нейросетевая озвучка. Скорость/громкость меняются на лету; голос переключается кроссфейдом.
+MS.header();
+const slug=new URLSearchParams(location.search).get("a")||"";
+const {data:src}=await sb.from("articles").select("source_url").eq("slug",slug).maybeSingle();
+const LG=src&&src.source_url&&/^index\.html#p-([a-z0-9-]+)$/.exec(src.source_url);
+if(src&&src.source_url&&!LG){location.replace(src.source_url);return}
+let d;
+if(LG){try{const [r,m]=await Promise.all([fetch("posts/"+LG[1]+".html"),sb.from("articles").select("id,slug,title,subtitle,cover_url,cover_alt,access,published_at,seo_title,seo_description,categories(slug,name)").eq("slug",slug).single()]);if(r.ok&&!m.error&&m.data.access==="free")d={ok:true,locked:false,article:m.data,body_html:await r.text()}}catch(_){}}
+if(!d)try{d=await MS.fetchArticle(slug)}catch(e){app.innerHTML=`<div class="ms-empty"><p><b>${e.status===404?"Материал не найден":"Не удалось загрузить материал"}</b></p><a class="ms-btn" href="category.html">Ко всем публикациям</a></div>`;return}
+const a=d.article,cat=a.categories||{};MS.noteRead(slug,cat.slug);document.title=(a.seo_title||a.title)+" — Молдавская прослушка";
+const md=document.querySelector('meta[name=description]')||document.head.appendChild(Object.assign(document.createElement("meta"),{name:"description"}));md.content=a.seo_description||a.subtitle||"";
+const clean=h=>DOMPurify.sanitize(h||"",{ADD_TAGS:["video","tg-emoji"],ADD_ATTR:["autoplay","loop","muted","playsinline","target","emoji-id"]});
+let bodyHTML=d.locked?clean(a.preview_html):clean(d.body_html);
+const gate=d.locked?`<div class="ms-gate"><div class="ms-panel" style="text-align:center;margin-top:-30px;position:relative"><span class="ms-tag prem">★ Premium</span><h2 style="margin:12px 0 6px">Продолжение — для Premium-читателей</h2><p class="ms-lead" style="margin:0 auto 16px">${st.user?"Активируйте Premium, чтобы читать полный текст.":"Войдите или создайте аккаунт, затем откройте Premium."}</p><div class="ms-row" style="justify-content:center">${st.user?"":`<a class="ms-btn" href="${MS.loginUrl()}">Войти</a>`}<a class="ms-btn primary" href="premium.html">Открыть Premium</a></div></div></div>`:"";
+app.innerHTML=`<article><div style="max-width:720px;margin:0 auto 22px"><div class="ms-row" style="margin-bottom:10px"><a class="ms-tag" style="text-decoration:none" href="category.html?c=${encodeURIComponent(cat.slug||"")}">${esc(cat.name||"")}</a><span class="ms-tag${a.access==="premium"?" prem":""}">${a.access==="premium"?"★ Premium":"Бесплатно"}</span><span style="color:var(--ms-muted);font-size:13px">${esc(fmtDate(a.published_at))}</span><span style="margin-left:auto;position:relative;width:38px;height:38px;display:inline-block">${MS.bookmarkBtn(a.id).replace('class="ms-bm','style="top:0;right:0" class="ms-bm')}</span></div>
+<h1 class="ms-h1">${esc(a.title)}</h1>${a.subtitle?`<p class="ms-lead" style="margin:0">${esc(a.subtitle)}</p>`:""}</div>
+${a.cover_url?`<img class="ms-cover" style="max-width:960px;margin:0 auto 28px;border-radius:22px;aspect-ratio:16/9" src="${esc(a.cover_url)}" alt="${esc(a.cover_alt||"")}">`:""}
+<section class="mp-audio-player" id="mpAudioPlayer" aria-label="Озвучивание публикации"><audio id="mpNarration" preload="metadata"></audio><audio id="mpNarrationAlt" preload="metadata"></audio><div class="mp-audio-top"><div class="mp-audio-icon">♫</div><div class="mp-audio-heading"><strong>Озвучивание публикации</strong><span id="mpAudioStatus">Нейросетевой голос · бесплатно</span></div><span class="mp-reading-status" id="mpReadStatus">Прогресс чтения: 0%</span></div><div class="mp-audio-controls"><button type="button" class="mp-audio-main" id="mpSpeak">▶ Слушать</button><button type="button" class="mp-audio-secondary" id="mpStopSpeak" disabled>■ С начала</button><label class="mp-audio-setting">Голос<select id="mpVoice"><option value="ru_bogdan">Богдан · ведущий</option><option value="ru_dmitriy">Дмитрий · ведущий</option></select></label><label class="mp-audio-setting">Скорость<select id="mpSpeechRate"><option value="0.8">0,8×</option><option value="0.9">0,9×</option><option value="1" selected>1×</option><option value="1.1">1,1×</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><label class="mp-audio-setting">Громкость<input id="mpAudioVolume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Громкость" style="width:82px;accent-color:var(--ms-accent)"></label></div><div class="mp-audio-progress" style="height:8px;cursor:pointer;position:relative" id="mpAudioSeekTrack"><input id="mpAudioSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="Позиция воспроизведения" style="position:absolute;inset:-8px 0;width:100%;height:24px;opacity:0;cursor:pointer"><span id="mpAudioProgress"></span></div><div class="mp-audio-foot"><span id="mpAudioProgressText">00:00 / --:--</span><span>Настройки не прерывают воспроизведение</span></div></section><div id="toc"></div><div class="ms-prose${d.locked?" ms-fade":""}" id="body">${bodyHTML}</div>${gate}</article><section class="rating-box" id="articleRating" data-rating-post-id="${esc((a.published_at||"").slice(0,10)||a.slug)}" aria-label="Оценка публикации"><div class="rating-info"><div class="rating-title">Оценить пост</div><div class="rating-summary">Проверяем оценки…</div></div><div class="rating-stars" role="group" aria-label="Оценка от 1 до 5">${[1,2,3,4,5].map(n=>`<button class="rating-star" type="button" data-rating="${n}" aria-label="${n} из 5">★</button>`).join("")}</div><div class="rating-status" aria-live="polite">Один голос с одного браузера</div></section><section class="comments-wrap" id="articleComments" aria-label="Комментарии к публикации"><div class="comments-head"><h2>Комментарии</h2><span class="comments-count" id="commentsCount">0</span></div><p class="comments-intro">Обсудите материал или поясните свою оценку. Пожалуйста, сохраняйте уважительный тон.</p><div id="commentComposer"></div><div class="comment-list" id="commentsList"><div class="comment-empty">Загружаем комментарии…</div></div></section><section id="rel" style="margin-top:50px"></section>`;
+
+// Прогресс чтения, озвучивание и интерактивные мини-тесты.
+const readBody=document.getElementById("body"),progressFill=document.querySelector("#mpReadProgress span"),readStatus=document.getElementById("mpReadStatus");
+const articleElement=document.querySelector("main#app article")||readBody?.closest("article");
+const articleKey="mp_read_progress_"+String(slug||d.article?.id||"article");
+let savedProgress=0;
+try{savedProgress=Number(localStorage.getItem(articleKey)||0)||0}catch(_){}
+const updateReadProgress=()=>{if(!readBody||!articleElement||d.locked)return;
+ const rect=articleElement.getBoundingClientRect();
+ const articleTop=window.scrollY+rect.top;
+ const articleHeight=Math.max(1,articleElement.offsetHeight);
+ const travelled=Math.max(0,Math.min(articleHeight,window.scrollY+window.innerHeight-articleTop));
+ const current=Math.round(travelled/articleHeight*100);
+ savedProgress=Math.max(savedProgress,current);
+ if(progressFill)progressFill.style.width=savedProgress+"%";
+ if(readStatus)readStatus.textContent="Прочитано: "+savedProgress+"%";
+ try{localStorage.setItem(articleKey,String(savedProgress))}catch(_){}
+};
+window.addEventListener("scroll",updateReadProgress,{passive:true});
+window.addEventListener("resize",updateReadProgress);
+updateReadProgress();
+// Neural audio playback. Live rate/volume controls and seamless voice switching.
 const speakBtn=document.getElementById("mpSpeak"),stopSpeakBtn=document.getElementById("mpStopSpeak");
 const audioStatus=document.getElementById("mpAudioStatus"),audioProgress=document.getElementById("mpAudioProgress"),audioProgressText=document.getElementById("mpAudioProgressText");
 const voiceSelect=document.getElementById("mpVoice"),rateSelect=document.getElementById("mpSpeechRate"),volumeSelect=document.getElementById("mpAudioVolume");
@@ -54,84 +99,11 @@ if(speakBtn&&stopSpeakBtn&&audioA&&audioB){
  const audioUrl=voice=>"audio/"+encodeURIComponent(slug)+"-"+voice+".mp3";
  const fmtTime=value=>{if(!Number.isFinite(value)||value<0)return "--:--";const s=Math.floor(value);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
  const setStatus=value=>{if(audioStatus)audioStatus.textContent=value};
- const updateAudio=()=>{
-  const duration=activeAudio.duration||0,current=activeAudio.currentTime||0,pct=duration?Math.min(100,current/duration*100):0;
-  if(audioProgress)audioProgress.style.width=pct+"%";
-  if(seekSelect&&duration)seekSelect.value=String(Math.round(current/duration*1000));
-  if(audioProgressText)audioProgressText.textContent=fmtTime(current)+" / "+fmtTime(duration);
-  speakBtn.textContent=activeAudio.paused?"▶ Слушать":"Ⅱ Пауза";
-  stopSpeakBtn.disabled=!hasSource||(!activeAudio.currentTime&&activeAudio.paused);
- };
- const attachEvents=audio=>{
-  audio.addEventListener("timeupdate",()=>{if(audio===activeAudio)updateAudio()});
-  audio.addEventListener("durationchange",()=>{if(audio===activeAudio)updateAudio()});
-  audio.addEventListener("play",()=>{if(audio===activeAudio){setStatus(voiceNames[currentVoice]||"Воспроизведение");updateAudio()}});
-  audio.addEventListener("pause",()=>{if(audio===activeAudio)updateAudio()});
-  audio.addEventListener("ended",()=>{if(audio===activeAudio){updateAudio();setStatus("Озвучивание завершено")}});
- };
+ const updateAudio=()=>{const duration=activeAudio.duration||0,current=activeAudio.currentTime||0,pct=duration?Math.min(100,current/duration*100):0;if(audioProgress)audioProgress.style.width=pct+"%";if(seekSelect&&duration)seekSelect.value=String(Math.round(current/duration*1000));if(audioProgressText)audioProgressText.textContent=fmtTime(current)+" / "+fmtTime(duration);speakBtn.textContent=activeAudio.paused?"▶ Слушать":"Ⅱ Пауза";stopSpeakBtn.disabled=!hasSource||(!activeAudio.currentTime&&activeAudio.paused)};
+ const attachEvents=audio=>{audio.addEventListener("timeupdate",()=>{if(audio===activeAudio)updateAudio()});audio.addEventListener("durationchange",()=>{if(audio===activeAudio)updateAudio()});audio.addEventListener("play",()=>{if(audio===activeAudio){setStatus(voiceNames[currentVoice]||"Воспроизведение");updateAudio()}});audio.addEventListener("pause",()=>{if(audio===activeAudio)updateAudio()});audio.addEventListener("ended",()=>{if(audio===activeAudio){updateAudio();setStatus("Озвучивание завершено")}})};
  attachEvents(audioA);attachEvents(audioB);
- const switchVoice=voice=>{
-  if(!voiceNames[voice]||voice===currentVoice&&hasSource)return;
-  const token=++sourceToken;
-  if(fadeFrame){cancelAnimationFrame(fadeFrame);fadeFrame=0;standbyAudio.pause();standbyAudio.volume=masterVolume}
-  const old=activeAudio,next=standbyAudio,position=old.currentTime||0,wasPlaying=hasSource&&!old.paused&&!old.ended;
-  setStatus("Подготавливаем переключение голоса…");
-  next.pause();next.src=audioUrl(voice);next.load();
-  next.addEventListener("loadedmetadata",()=>{
-   if(token!==sourceToken)return;
-   const safePosition=Number.isFinite(next.duration)?Math.min(position,Math.max(0,next.duration-0.05)):position;
-   try{next.currentTime=safePosition}catch(_){}
-   next.playbackRate=Number(rateSelect.value||1);
-   if(wasPlaying){
-    next.volume=0;
-    next.play().then(()=>{
-     if(token!==sourceToken){next.pause();return}
-     activeAudio=next;standbyAudio=old;currentVoice=voice;hasSource=true;
-     const started=performance.now(),duration=280,oldStart=old.volume;
-     const fade=now=>{
-      if(token!==sourceToken)return;
-      const t=Math.min(1,(now-started)/duration);
-      activeAudio.volume=masterVolume*t;
-      standbyAudio.volume=oldStart*(1-t);
-      updateAudio();
-      if(t<1)fadeFrame=requestAnimationFrame(fade);
-      else{standbyAudio.pause();standbyAudio.volume=masterVolume;fadeFrame=0}
-     };
-     fadeFrame=requestAnimationFrame(fade);
-     setStatus(voiceNames[voice]);
-    }).catch(()=>{
-     if(token!==sourceToken)return;
-     next.pause();next.volume=masterVolume;voiceSelect.value=currentVoice;
-     setStatus("Не удалось переключить дорожку; текущая озвучка продолжается");
-    });
-   }else{
-    old.pause();old.volume=masterVolume;next.volume=masterVolume;
-    activeAudio=next;standbyAudio=old;currentVoice=voice;hasSource=true;
-    setStatus(voiceNames[voice]);updateAudio();
-   }
-  },{once:true});
-  next.addEventListener("error",()=>{
-   if(token!==sourceToken)return;
-   voiceSelect.value=currentVoice;
-   setStatus("Эта дорожка ещё готовится. Текущая озвучка не остановлена.");
-  },{once:true});
- };
- if(d.locked){
-  speakBtn.disabled=true;stopSpeakBtn.disabled=true;setStatus("Озвучка полного текста доступна после открытия публикации");
- }else{
-  switchVoice(currentVoice);
-  speakBtn.addEventListener("click",()=>{
-   if(!hasSource){switchVoice(voiceSelect.value||currentVoice);return}
-   if(activeAudio.paused)activeAudio.play().then(()=>setStatus(voiceNames[currentVoice])).catch(()=>setStatus("Не удалось запустить воспроизведение"));
-   else{activeAudio.pause();standbyAudio.pause();if(fadeFrame){cancelAnimationFrame(fadeFrame);fadeFrame=0}activeAudio.volume=masterVolume;standbyAudio.volume=masterVolume;}
-  });
-  stopSpeakBtn.addEventListener("click",()=>{if(!hasSource)return;activeAudio.pause();standbyAudio.pause();if(fadeFrame){cancelAnimationFrame(fadeFrame);fadeFrame=0}activeAudio.volume=masterVolume;standbyAudio.volume=masterVolume;activeAudio.currentTime=0;updateAudio();setStatus("Воспроизведение остановлено")});
-  voiceSelect.addEventListener("change",()=>switchVoice(voiceSelect.value));
-  rateSelect.addEventListener("change",()=>{const rate=Number(rateSelect.value||1);activeAudio.playbackRate=rate;standbyAudio.playbackRate=rate;setStatus("Скорость изменена · воспроизведение продолжается")});
-  volumeSelect.addEventListener("input",()=>{masterVolume=Number(volumeSelect.value);activeAudio.volume=masterVolume;if(!fadeFrame)standbyAudio.volume=masterVolume});
-  seekSelect.addEventListener("input",()=>{if(hasSource&&Number.isFinite(activeAudio.duration))activeAudio.currentTime=activeAudio.duration*(Number(seekSelect.value)/1000)});
- }
-}
+ const switchVoice=voice=>{if(!voiceNames[voice]||voice===currentVoice&&hasSource)return;const token=++sourceToken;if(fadeFrame){cancelAnimationFrame(fadeFrame);fadeFrame=0;standbyAudio.pause();standbyAudio.volume=masterVolume}const old=activeAudio,next=standbyAudio,position=old.currentTime||0,wasPlaying=hasSource&&!old.paused&&!old.ended;setStatus("Подготавливаем переключение голоса…");next.pause();next.src=audioUrl(voice);next.load();next.addEventListener("loadedmetadata",()=>{if(token!==sourceToken)return;try{next.currentTime=Number.isFinite(next.duration)?Math.min(position,Math.max(0,next.duration-0.05)):position}catch(_){}next.playbackRate=Number(rateSelect.value||1);if(wasPlaying){next.volume=0;next.play().then(()=>{if(token!==sourceToken){next.pause();return}activeAudio=next;standbyAudio=old;currentVoice=voice;hasSource=true;const started=performance.now(),duration=280,oldStart=old.volume;const fade=now=>{if(token!==sourceToken)return;const t=Math.min(1,(now-started)/duration);activeAudio.volume=masterVolume*t;standbyAudio.volume=oldStart*(1-t);updateAudio();if(t<1)fadeFrame=requestAnimationFrame(fade);else{standbyAudio.pause();standbyAudio.volume=masterVolume;fadeFrame=0}};fadeFrame=requestAnimationFrame(fade);setStatus(voiceNames[voice])}).catch(()=>{if(token!==sourceToken)return;next.pause();next.volume=masterVolume;voiceSelect.value=currentVoice;setStatus("Не удалось переключить дорожку; текущая озвучка продолжается")})}else{old.pause();old.volume=masterVolume;next.volume=masterVolume;activeAudio=next;standbyAudio=old;currentVoice=voice;hasSource=true;setStatus(voiceNames[voice]);updateAudio()}},{once:true});next.addEventListener("error",()=>{if(token!==sourceToken)return;voiceSelect.value=currentVoice;setStatus("Эта дорожка ещё готовится. Текущая озвучка не остановлена.")},{once:true})};
+ if(d.locked){speakBtn.disabled=true;stopSpeakBtn.disabled=true;setStatus("Озвучка полного текста доступна после открытия публикации")}else{switchVoice(currentVoice);speakBtn.addEventListener("click",()=>{if(!hasSource){switchVoice(voiceSelect.value||currentVoice);return}if(activeAudio.paused)activeAudio.play().then(()=>setStatus(voiceNames[currentVoice])).catch(()=>setStatus("Не удалось запустить воспроизведение"));else{activeAudio.pause();standbyAudio.pause();if(fadeFrame){cancelAnimationFrame(fadeFrame);fadeFrame=0}activeAudio.volume=masterVolume;standbyAudio.volume=masterVolume}});stopSpeakBtn.addEventListener("click",()=>{if(!hasSource)return;activeAudio.pause();standbyAudio.pause();if(fadeFrame){cancelAnimationFrame(fadeFrame);fadeFrame=0}activeAudio.volume=masterVolume;standbyAudio.volume=masterVolume;activeAudio.currentTime=0;updateAudio();setStatus("Воспроизведение остановлено")});voiceSelect.addEventListener("change",()=>switchVoice(voiceSelect.value));rateSelect.addEventListener("change",()=>{const rate=Number(rateSelect.value||1);activeAudio.playbackRate=rate;standbyAudio.playbackRate=rate;setStatus("Скорость изменена · воспроизведение продолжается")});volumeSelect.addEventListener("input",()=>{masterVolume=Number(volumeSelect.value);activeAudio.volume=masterVolume;if(!fadeFrame)standbyAudio.volume=masterVolume});seekSelect.addEventListener("input",()=>{if(hasSource&&Number.isFinite(activeAudio.duration))activeAudio.currentTime=activeAudio.duration*(Number(seekSelect.value)/1000)})}
 if(readBody&&!d.locked){readBody.querySelectorAll(".mp-quiz").forEach((quiz,index)=>{let options=[];try{options=JSON.parse(quiz.dataset.options||"[]")}catch(_){}const answer=Number(quiz.dataset.answer),question=quiz.dataset.question||"Проверьте себя",explanation=quiz.dataset.explanation||"";if(!Array.isArray(options)||options.length<2||answer<0||answer>=options.length){quiz.remove();return}quiz.innerHTML="";const heading=document.createElement("h3");heading.textContent="🧠 "+question;quiz.appendChild(heading);const group=document.createElement("div");group.className="mp-quiz-options";options.forEach((option,i)=>{const label=document.createElement("label");label.className="mp-quiz-option";const input=document.createElement("input");input.type="radio";input.name="mp-quiz-"+index;input.value=String(i);const span=document.createElement("span");span.textContent=String(option);label.append(input,span);group.appendChild(label)});quiz.appendChild(group);const check=document.createElement("button");check.type="button";check.className="mp-quiz-check";check.textContent="Проверить ответ";quiz.appendChild(check);const result=document.createElement("p");result.className="mp-quiz-result";result.setAttribute("aria-live","polite");quiz.appendChild(result);check.addEventListener("click",()=>{const selected=group.querySelector("input:checked");if(!selected){result.className="mp-quiz-result";result.textContent="Сначала выберите вариант ответа.";return}const ok=Number(selected.value)===answer;result.className="mp-quiz-result "+(ok?"good":"bad");result.textContent=(ok?"Верно! ":"Не совсем. ")+(explanation||"Правильный вариант: "+options[answer]);check.disabled=true;group.querySelectorAll("input").forEach(input=>input.disabled=true)})})}
 
 if(a.cover_url){document.querySelectorAll("#body img").forEach(i=>{if(i.getAttribute("src")===a.cover_url){const f=i.closest("figure");(f||i).remove()}})}
