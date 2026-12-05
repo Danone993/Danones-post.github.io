@@ -187,10 +187,21 @@ if(commentsRoot){
    if(!content){feedback("Введите текст комментария.");return}
    if(content.length>2000){feedback("Комментарий слишком длинный.");return}
    submit.disabled=true;feedback("Публикуем комментарий…");
-   const {error}=await sb.from("article_comments").insert({article_id:a.id,author_id:st.user.id,content});
-   submit.disabled=false;
-   if(error){feedback("Не удалось опубликовать. Попробуйте ещё раз.");console.warn("Article comment insert:",error);return}
-   input.value="";counter.textContent="0 / 2000";feedback("Комментарий опубликован.");await loadComments();
+   try{
+    // author_id задаётся БД через auth.uid(), чтобы значение гарантированно совпадало с RLS.
+    const {error}=await sb.from("article_comments").insert({article_id:a.id,content});
+    submit.disabled=false;
+    if(error){
+     const code=String(error.code||"");
+     const hint=code==="42501"?"Нет прав на публикацию (RLS).":code==="23503"?"Не удалось связать комментарий с этой статьёй.":code==="23514"?"Текст не прошёл проверку ограничений.":code==="PGRST205"||code==="42P01"?"Таблица комментариев пока не видна API.":code==="23505"?"Такой комментарий уже зарегистрирован.":"Ошибка базы";
+     feedback(hint+(code?" Код: "+code:"")+".");
+     console.warn("Article comment insert:",error);return;
+    }
+    input.value="";counter.textContent="0 / 2000";feedback("Комментарий опубликован.");await loadComments();
+   }catch(error){
+    submit.disabled=false;feedback("Не удалось связаться с базой. Проверьте соединение и повторите.");
+    console.warn("Article comment unexpected error:",error);
+   }
   });
  }else{
   composer.innerHTML='<div class="comment-login"><p>Чтобы оставить комментарий, войдите в аккаунт.</p><a class="ms-btn primary" href="login.html?next='+loginNext+'">Войти</a></div>';
