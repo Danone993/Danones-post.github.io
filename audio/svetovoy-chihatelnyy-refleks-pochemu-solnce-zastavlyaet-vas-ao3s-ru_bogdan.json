@@ -1,0 +1,9 @@
+{
+  "slug": "svetovoy-chihatelnyy-refleks-pochemu-solnce-zastavlyaet-vas-ao3s",
+  "voice": "ru_bogdan",
+  "model": "v5_cis_base_nostress",
+  "license": "MIT (Silero CIS Base)",
+  "sample_rate": 48000,
+  "sha256": "7d33ba7e616e826e4ad752c13f5753580bb12699b6f940450ea11c8434a24573",
+  "bytes": 2367404
+}

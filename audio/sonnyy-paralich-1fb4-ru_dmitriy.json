@@ -1,0 +1,9 @@
+{
+  "slug": "sonnyy-paralich-1fb4",
+  "voice": "ru_dmitriy",
+  "model": "v5_cis_base_nostress",
+  "license": "MIT (Silero CIS Base)",
+  "sample_rate": 48000,
+  "sha256": "285d1de9f4c957e7cc006a42e182def84fc27dc516ee85fd39b0acdacc23c338",
+  "bytes": 3641804
+}

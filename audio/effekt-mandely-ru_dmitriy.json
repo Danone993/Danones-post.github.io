@@ -1,0 +1,9 @@
+{
+  "slug": "effekt-mandely",
+  "voice": "ru_dmitriy",
+  "model": "v5_cis_base_nostress",
+  "license": "MIT (Silero CIS Base)",
+  "sample_rate": 48000,
+  "sha256": "a960e780987928bd7f582631b122ec99c105ddd2668ecab4624d6a9f0067bb09",
+  "bytes": 2506508
+}

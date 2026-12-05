@@ -1,0 +1,9 @@
+{
+  "slug": "kazino-slotiki",
+  "voice": "ru_bogdan",
+  "model": "v5_cis_base_nostress",
+  "license": "MIT (Silero CIS Base)",
+  "sample_rate": 48000,
+  "sha256": "37781258340743c9d02b8d2ca4cc9670dd17339d4a06ad6a1466e15c9b2b3969",
+  "bytes": 2194028
+}

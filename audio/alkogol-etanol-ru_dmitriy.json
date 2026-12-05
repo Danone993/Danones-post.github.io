@@ -1,0 +1,9 @@
+{
+  "slug": "alkogol-etanol",
+  "voice": "ru_dmitriy",
+  "model": "v5_cis_base_nostress",
+  "license": "MIT (Silero CIS Base)",
+  "sample_rate": 48000,
+  "sha256": "eb58c6498ba0bcc9904725f0085918748bd866da9e92e9d7a2d84c5fcb517615",
+  "bytes": 2750156
+}

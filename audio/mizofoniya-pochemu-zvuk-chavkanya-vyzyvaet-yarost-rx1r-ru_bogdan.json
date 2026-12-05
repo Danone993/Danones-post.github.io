@@ -1,0 +1,9 @@
+{
+  "slug": "mizofoniya-pochemu-zvuk-chavkanya-vyzyvaet-yarost-rx1r",
+  "voice": "ru_bogdan",
+  "model": "v5_cis_base_nostress",
+  "license": "MIT (Silero CIS Base)",
+  "sample_rate": 48000,
+  "sha256": "38c0c4488bf041095b10839509821dd7968b5aa2313ef597089749c761abb3fe",
+  "bytes": 2725388
+}

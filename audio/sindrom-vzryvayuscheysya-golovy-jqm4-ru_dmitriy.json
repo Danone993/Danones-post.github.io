@@ -1,0 +1,9 @@
+{
+  "slug": "sindrom-vzryvayuscheysya-golovy-jqm4",
+  "voice": "ru_dmitriy",
+  "model": "v5_cis_base_nostress",
+  "license": "MIT (Silero CIS Base)",
+  "sample_rate": 48000,
+  "sha256": "94ebc9a3fe99cdc8b4df674ef6c8334f6820c3e5e185fea77d32d67104a3c7d4",
+  "bytes": 3023756
+}

@@ -1,0 +1,9 @@
+{
+  "slug": "nocebo-i-placebo-pochemu-pustyshka-lechit-a-strah-kalechit-jl1e",
+  "voice": "ru_dmitriy",
+  "model": "v5_cis_base_nostress",
+  "license": "MIT (Silero CIS Base)",
+  "sample_rate": 48000,
+  "sha256": "ecbd3bbe1e7cbb90b90afbd91fc348d6c8c0ada9431ada071d6bc00c53fc6c18",
+  "bytes": 3079340
+}

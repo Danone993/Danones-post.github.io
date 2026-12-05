@@ -1,0 +1,9 @@
+{
+  "slug": "bessmertie",
+  "voice": "ru_dmitriy",
+  "model": "v5_cis_base_nostress",
+  "license": "MIT (Silero CIS Base)",
+  "sample_rate": 48000,
+  "sha256": "84e2b7052cbb6a947f1f61b9eedc61d5bf47bcd8b3b35b55289b95bef4f2edaf",
+  "bytes": 1039148
+}

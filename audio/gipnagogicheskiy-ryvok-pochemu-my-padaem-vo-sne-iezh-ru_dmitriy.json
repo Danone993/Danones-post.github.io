@@ -1,0 +1,9 @@
+{
+  "slug": "gipnagogicheskiy-ryvok-pochemu-my-padaem-vo-sne-iezh",
+  "voice": "ru_dmitriy",
+  "model": "v5_cis_base_nostress",
+  "license": "MIT (Silero CIS Base)",
+  "sample_rate": 48000,
+  "sha256": "c1d133072ba7e6572d955a6f3410bb7169bf6e9010c07a3d61833d0d65db8fe1",
+  "bytes": 3416876
+}

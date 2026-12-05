@@ -1,0 +1,9 @@
+{
+  "slug": "hronostazis-illyuziya-ostanovivshihsya-chasov-4fj8",
+  "voice": "ru_bogdan",
+  "model": "v5_cis_base_nostress",
+  "license": "MIT (Silero CIS Base)",
+  "sample_rate": 48000,
+  "sha256": "4373604fe52469cda91e1dd4582af861567d42b50cbc2374e7ffe75e5db9625e",
+  "bytes": 1459052
+}
