@@ -123,9 +123,9 @@ if(speakBtn&&stopSpeakBtn&&audioA&&audioB){
   speakBtn.addEventListener("click",()=>{
    if(!hasSource){switchVoice(voiceSelect.value||currentVoice);return}
    if(activeAudio.paused)activeAudio.play().then(()=>setStatus(voiceNames[currentVoice])).catch(()=>setStatus("Не удалось запустить воспроизведение"));
-   else activeAudio.pause();
+   else{activeAudio.pause();standbyAudio.pause();if(fadeFrame){cancelAnimationFrame(fadeFrame);fadeFrame=0}activeAudio.volume=masterVolume;standbyAudio.volume=masterVolume;}
   });
-  stopSpeakBtn.addEventListener("click",()=>{if(!hasSource)return;activeAudio.pause();activeAudio.currentTime=0;updateAudio();setStatus("Воспроизведение остановлено")});
+  stopSpeakBtn.addEventListener("click",()=>{if(!hasSource)return;activeAudio.pause();standbyAudio.pause();if(fadeFrame){cancelAnimationFrame(fadeFrame);fadeFrame=0}activeAudio.volume=masterVolume;standbyAudio.volume=masterVolume;activeAudio.currentTime=0;updateAudio();setStatus("Воспроизведение остановлено")});
   voiceSelect.addEventListener("change",()=>switchVoice(voiceSelect.value));
   rateSelect.addEventListener("change",()=>{const rate=Number(rateSelect.value||1);activeAudio.playbackRate=rate;standbyAudio.playbackRate=rate;setStatus("Скорость изменена · воспроизведение продолжается")});
   volumeSelect.addEventListener("input",()=>{masterVolume=Number(volumeSelect.value);activeAudio.volume=masterVolume;if(!fadeFrame)standbyAudio.volume=masterVolume});
