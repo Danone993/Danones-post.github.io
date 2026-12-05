@@ -109,7 +109,7 @@ def main():
             if model is None:
                 print("Loading Silero",MODEL)
                 model,_=torch.hub.load(repo_or_dir="snakers4/silero-models",model="silero_tts",language="ru",speaker=MODEL,trust_repo=True)
-                model.to(torch.device("cpu")); model.eval()
+                model.to(torch.device("cpu"))  # Silero CIS wrapper has no eval() method
             print("Generating:",row["slug"],voice)
             size=render_voice(model,text,voice,target)
             manifest.write_text(json.dumps({"slug":row["slug"],"voice":voice,"model":MODEL,"license":"MIT (Silero CIS Base)","sample_rate":SAMPLE_RATE,"sha256":digest,"bytes":size},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
