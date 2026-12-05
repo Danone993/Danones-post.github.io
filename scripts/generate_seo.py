@@ -20,7 +20,6 @@ def fetch_articles():
     query = urllib.parse.urlencode({
         "select": "slug,title,subtitle,seo_title,seo_description,cover_url,cover_alt,published_at,updated_at,access,status,categories(name,slug),article_bodies(body_html)",
         "status": "eq.published",
-        "access": "eq.free",
         "order": "published_at.desc",
         "limit": "1000",
     })
@@ -59,8 +58,10 @@ def render_article(item):
         body = body_rows.get("body_html") or ""
     else:
         body = ""
-    if not body:
+    if not body and item.get("access") != "premium":
         return None
+    if not body:
+        body = '<div class="ms-panel"><span class="ms-tag prem">★ Premium</span><h2>Полный текст доступен Premium-читателям</h2><p>На этой странице размещены открытые сведения о публикации. Полный материал доступен после оформления Premium.</p><a class="ms-btn primary" href="../../premium.html">Открыть Premium</a></div>'
     description = item.get("seo_description") or subtitle or plain_text(body)[:180]
     category_rows = item.get("categories") or []
     category = category_rows[0] if isinstance(category_rows, list) and category_rows else (category_rows if isinstance(category_rows, dict) else {})
@@ -166,10 +167,10 @@ def main():
         for title, description, url in links
     )
     archive = """<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Все публикации — Молдавская прослушка</title><meta name="description" content="Архив научно-популярных публикаций Молдавской прослушки.">
+<title>Все публикации — Молдавская прослушка</title><meta name="description" content="Архив всех опубликованных научно-популярных материалов Молдавской прослушки.">
 <meta name="robots" content="index,follow"><link rel="canonical" href="https://danone993.github.io/Danones-post.github.io/articles/">
 <link rel="stylesheet" href="../ms.css"></head><body class="ms-page"><header class="ms-top"><div class="ms-top-in"><a class="ms-brand" href="../index.html">Молдавская прослушка</a></div></header>
-<main class="ms-wrap" style="max-width:900px;margin:32px auto;padding:0 16px"><h1 class="ms-h1">Все публикации</h1><p class="ms-lead">Архив опубликованных бесплатных материалов.</p><ol>""" + archive_rows + """</ol></main></body></html>"""
+<main class="ms-wrap" style="max-width:900px;margin:32px auto;padding:0 16px"><h1 class="ms-h1">Все публикации</h1><p class="ms-lead">Архив опубликованных материалов.</p><ol>""" + archive_rows + """</ol></main></body></html>"""
     (OUT / "index.html").write_text(archive, encoding="utf-8")
     llms = ["# Молдавская прослушка", "", "> Научно-популярные публикации простым языком.", "", "Основные страницы:", "- Главная: " + SITE, "- Все публикации: " + SITE + "articles/", ""]
     for title, description, url in links:
@@ -186,7 +187,7 @@ def main():
                    "</lastmod><changefreq>" + freq + "</changefreq><priority>" + priority + "</priority></url>")
     xml.append("</urlset>")
     (ROOT / "sitemap.xml").write_text("\n".join(xml) + "\n", encoding="utf-8")
-    print("Generated", len(links), "static free article pages")
+    print("Generated", len(links), "static article pages")
 
 if __name__ == "__main__":
     main()
