@@ -20,5 +20,5 @@ const head=cur?`<h1 class="ms-h1">${esc(cur.name)}</h1><p class="ms-lead">${esc(
 app.innerHTML=head+chips+(error?'<div class="ms-msg err">Не удалось загрузить публикации.</div>':data&&data.length?`<div class="ms-grid">${data.map(MS.cardHTML).join("")}</div>`:'<div class="ms-empty">Здесь пока нет публикаций.</div>');
 
 })();
-</script><script src="ms-language.js?v=2"></script>
+</script><script src="ms-language.js?v=3"></script>
 </body></html>
