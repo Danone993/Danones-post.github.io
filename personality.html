@@ -221,6 +221,6 @@ $("requestCodeBtn").addEventListener("click",requestEmailCode);$("submitResultsB
 $("themeToggle").addEventListener("click",()=>{document.body.classList.toggle("dark");$("themeToggle").textContent=document.body.classList.contains("dark")?"☀️":"🌙";try{localStorage.setItem("personality-theme",document.body.classList.contains("dark")?"dark":"light")}catch(e){}});
 try{if(localStorage.getItem("personality-theme")==="dark"){document.body.classList.add("dark");$("themeToggle").textContent="☀️"}}catch(e){}
 </script>
-<script src="ms-language.js?v=2"></script>
+<script src="ms-language.js?v=3"></script>
 </body>
 </html>
