@@ -1,6 +1,14 @@
 /* Молдавская прослушка — ядро: Supabase-клиент, сессия, Premium, избранное, меню. Требует supabase-js (UMD) до подключения. */
 (function () {
   "use strict";
+
+  // Предзагрузка оболочки сайта для быстрых повторных переходов в Telegram WebView.
+  try {
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+    }
+  } catch (_) {}
+
   const SB_URL = "https://zfjkwdmfhbyohdmqogvp.supabase.co";
   const SB_KEY = "sb_publishable_tMdL5NeAF9g2ikjt_LFNSg_wzvDm37e"; // публичный ключ, для браузера
   const sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
