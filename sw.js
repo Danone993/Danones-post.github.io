@@ -17,19 +17,11 @@ self.addEventListener("fetch", event => {
   const navigation = request.mode === "navigate";
   const staticAsset = /\.(?:js|css|png|jpe?g|webp|svg|woff2?)$/i.test(url.pathname);
   if (!navigation && !staticAsset) return;
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_VERSION);
-    const key = navigation ? new Request(url.origin + url.pathname) : request;
-    const cached = await cache.match(key);
-    const update = fetch(request).then(response => {
-      if (response && response.ok && response.type === "basic") cache.put(key, response.clone()).catch(() => {});
-      return response;
-    });
-    if (cached) {
-      event.waitUntil(update.then(() => {}).catch(() => {}));
-      return cached;
-    }
-    try { return await update; }
-    catch (_) { return new Response("Страница временно недоступна. Проверьте подключение к интернету.", {status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}}); }
-  })());
+  const key = navigation ? new Request(url.origin + url.pathname) : request;
+  const refresh = caches.open(CACHE_VERSION).then(cache => fetch(request).then(response => {
+    if (response && response.ok && response.type === "basic") cache.put(key, response.clone()).catch(() => {});
+    return response;
+  }));
+  event.waitUntil(refresh.then(() => {}).catch(() => {}));
+  event.respondWith(caches.open(CACHE_VERSION).then(cache => cache.match(key)).then(cached => cached || refresh).catch(() => refresh));
 });
