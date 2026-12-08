@@ -1,6 +1,50 @@
-const C="ms-shell-v2",SHELL=["./app.html","./manifest.webmanifest","./favicon.png"];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
-// Кэшируем только оболочку своего домена. Запросы к Supabase и Premium-тексты не кэшируются.
-self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET"||u.origin!==location.origin)return;
-e.respondWith(fetch(e.request).then(r=>{if(SHELL.some(s=>u.pathname.endsWith(s.slice(1))))caches.open(C).then(c=>c.put(e.request,r.clone()));return r}).catch(()=>caches.match(e.request)))});
+const CACHE_VERSION = "mp-navigation-v3";
+const PRECACHE = [
+  "./index.html", "./article.html", "./category.html", "./favorites.html",
+  "./premium.html", "./login.html", "./account.html", "./slovar.html",
+  "./ms.js", "./ms.css", "./ms-language.js", "./ms-nav.js",
+  "./favicon.png", "./logo-light.png", "./logo-dark.png"
+];
+
+self.addEventListener("install", event => {
+  event.waitUntil(caches.open(CACHE_VERSION).then(cache => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(key => key !== CACHE_VERSION).map(key => caches.delete(key))
+  )).then(() => self.clients.claim()));
+});
+
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin ||
+      request.headers.has("authorization") || url.pathname.includes("/functions/")) return;
+
+  const navigation = request.mode === "navigate";
+  const staticAsset = /\\.(?:js|css|png|jpe?g|webp|svg|woff2?)$/i.test(url.pathname);
+  if (!navigation && !staticAsset) return;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_VERSION);
+    const key = navigation ? new Request(url.origin + url.pathname) : request;
+    const cached = await cache.match(key);
+    const update = fetch(request).then(response => {
+      if (response && response.ok && response.type === "basic") {
+        cache.put(key, response.clone()).catch(() => {});
+      }
+      return response;
+    });
+    if (cached) {
+      event.waitUntil(update.then(() => {}).catch(() => {}));
+      return cached;
+    }
+    try { return await update; }
+    catch (_) {
+      return new Response("Страница временно недоступна. Проверьте подключение к интернету.", {
+        status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
+      });
+    }
+  })());
+});
