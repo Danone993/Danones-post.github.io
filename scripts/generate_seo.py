@@ -65,7 +65,7 @@ def render_article(item):
     description = item.get("seo_description") or subtitle or plain_text(body)[:180]
     category_rows = item.get("categories") or []
     category = category_rows[0] if isinstance(category_rows, list) and category_rows else (category_rows if isinstance(category_rows, dict) else {})
-    canonical = SITE + "articles/" + urllib.parse.quote(slug) + "/"
+    canonical = SITE + "article.html?a=" + urllib.parse.quote(slug)
     interactive = SITE + "article.html?a=" + urllib.parse.quote(slug)
     published = item.get("published_at") or ""
     image = item.get("cover_url") or ""
@@ -153,11 +153,11 @@ def main():
         folder = OUT / slug
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "index.html").write_text(page, encoding="utf-8")
-        url = SITE + "articles/" + urllib.parse.quote(slug) + "/"
+        url = SITE + "article.html?a=" + urllib.parse.quote(slug)
         description = item.get("seo_description") or item.get("subtitle") or ""
         links.append((item.get("title") or slug, description, url))
         lastmod = date_value(item.get("updated_at") or item.get("published_at"))
-        sitemap.append(("articles/" + slug + "/", "yearly", "0.7", lastmod))
+        sitemap.append(("article.html?a=" + urllib.parse.quote(slug), "yearly", "0.7", lastmod))
     # Remove obsolete generated article folders, without touching other site files.
     for child in OUT.iterdir():
         if child.is_dir() and child.name not in wanted:
