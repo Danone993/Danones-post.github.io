@@ -90,7 +90,7 @@
     if (drawerBuilt) return; drawerBuilt = true;
     const cats = await categories();
     const wrap = document.createElement("div");
-    const isEn = () => document.documentElement.lang === "en";
+    const isEn = () => (window.MSLanguage && window.MSLanguage.language) ? window.MSLanguage.language === "en" : document.documentElement.lang === "en";
     const darkNow = () => document.body.classList.contains("dark");
     const sortNow = () => {
       const main = document.getElementById("sortOrder");
@@ -132,7 +132,7 @@
     const language = document.getElementById("msDrawerLanguage");
     const sort = document.getElementById("msDrawerSort");
     const size = document.getElementById("msDrawerTextSize");
-    const themeButton = () => document.getElementById("themeToggle") || document.getElementById("mobileThemeToggle");
+    const themeButton = () => document.getElementById("themeToggle") || document.getElementById("mobileThemeToggle") || document.getElementById("ms-theme");
     const languageButton = () => document.getElementById("languageToggle") || document.getElementById("mobileLanguageToggle");
     function syncSettings() {
       if (theme) theme.value = darkNow() ? "dark" : "light";
@@ -151,7 +151,7 @@
       syncSettings();
     });
     language.addEventListener("change", () => {
-      if ((language.value === "en") !== isEn()) { const t = languageButton(); if (t) t.click(); }
+      if ((language.value === "en") !== isEn()) { if (window.MSLanguage && window.MSLanguage.setLanguage) window.MSLanguage.setLanguage(language.value); else { const t = languageButton(); if (t) t.click(); } }
       setTimeout(syncSettings, 80);
     });
     sort.addEventListener("change", () => {
