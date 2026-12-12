@@ -179,3 +179,43 @@ body.dark .ms-msg.err{background:#3a1f1c;color:#ff9c91}body.dark .ms-msg.ok{back
  .ms-drawer-heading{margin-bottom:14px}
  .ms-drawer-links a{min-height:48px;font-size:16px}
 }
+
+
+/* Navigation concept: full settings rail and grouped section directory. */
+.ms-drawer{
+  width:min(820px,calc(100vw - 48px));
+  display:grid;
+  grid-template-columns:245px minmax(0,1fr);
+  gap:0;padding:0;overflow:hidden;
+  border:1px solid var(--ms-border);
+  background:var(--ms-card);
+}
+.ms-drawer-settings{
+  display:block!important;
+  min-width:0;padding:26px 20px;
+  background:var(--ms-bg);
+  border-right:1px solid var(--ms-border);
+}
+.ms-drawer-navigation{min-width:0;padding:26px 28px 34px;overflow:auto;max-height:100dvh}
+.ms-drawer-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px;margin-bottom:20px;font-size:19px;font-weight:800}
+.ms-drawer-heading .ms-ibtn{width:42px;height:42px;border-radius:12px}
+.ms-drawer-setting{display:grid;gap:9px;margin:0 0 24px;font-size:14px;font-weight:700;color:var(--ms-text)}
+.ms-drawer-setting select{width:100%;height:50px;padding:0 14px;border:1px solid var(--ms-border);border-radius:14px;background:var(--ms-card);color:var(--ms-text);font:inherit;font-weight:500;cursor:pointer}
+.ms-drawer-links h4{margin:24px 0 10px;padding:0 14px;font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--ms-muted)}
+.ms-drawer-links h4:first-child{margin-top:4px}
+.ms-drawer-links a{display:flex;align-items:center;min-height:48px;padding:10px 14px;border-radius:0;font-size:16px;font-weight:650;color:var(--ms-text);text-decoration:none}
+.ms-drawer-links a:hover,.ms-drawer-links a:focus-visible{background:var(--ms-soft);color:var(--ms-accent);outline:none}
+html[data-ms-text-size="small"]{font-size:15px}
+html[data-ms-text-size="normal"]{font-size:16px}
+html[data-ms-text-size="large"]{font-size:18px}
+@media(max-width:560px){
+ .ms-drawer{width:calc(100vw - 24px);grid-template-columns: minmax(0, 40%) minmax(0,60%)}
+ .ms-drawer-settings{padding:20px 12px}
+ .ms-drawer-navigation{padding:20px 12px 30px}
+ .ms-drawer-heading{font-size:16px}
+ .ms-drawer-setting{font-size:12px;margin-bottom:18px}
+ .ms-drawer-setting select{height:44px;padding:0 8px;font-size:12px}
+ .ms-drawer-links h4{padding:0 8px;font-size:10px}
+ .ms-drawer-links a{padding:9px 8px;min-height:44px;font-size:13px;overflow-wrap:anywhere}
+}
+@media(max-width:360px){.ms-drawer{grid-template-columns: minmax(0,42%) minmax(0,58%)}}
