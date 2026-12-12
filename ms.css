@@ -132,3 +132,50 @@ body.dark .ms-msg.err{background:#3a1f1c;color:#ff9c91}body.dark .ms-msg.ok{back
 
 /* Account control: compact layout on phones and touch-first tablets, including desktop-mode browsers */
 @media (max-width:900px), (pointer: coarse){#ms-acc.ms-btn,#ms-acc.theme-button,#ms-acc.ms-acc-compact{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px!important;flex:0 0 42px!important;padding:0!important;gap:0!important;border-radius:12px!important;font-size:0!important;line-height:0!important;overflow:hidden!important;text-decoration:none!important}#ms-acc .ms-acc-label{display:none!important}#ms-acc .ms-acc-icon{display:block!important}}
+
+
+/* Editorial drawer: settings column + navigation column. */
+.ms-drawer{
+  width:min(820px,94vw);
+  display:grid;
+  grid-template-columns:245px minmax(0,1fr);
+  gap:0;
+  padding:0;
+  border-right:1px solid var(--ms-border);
+  background:var(--ms-card);
+}
+.ms-drawer-settings{
+  padding:26px 20px;
+  background:color-mix(in srgb,var(--ms-bg) 76%,var(--ms-card));
+  border-right:1px solid var(--ms-border);
+}
+.ms-drawer-navigation{min-width:0;padding:26px 28px 32px;overflow:auto}
+.ms-drawer-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:42px;margin-bottom:20px;font-size:19px;font-weight:800;
+}
+.ms-drawer-heading .ms-ibtn{width:42px;height:42px;border-radius:12px}
+.ms-drawer-setting{display:grid;gap:8px;margin:0 0 18px;font-size:13px;font-weight:750;color:var(--ms-muted)}
+.ms-drawer-setting select{
+  width:100%;min-height:44px;padding:0 10px;border:1px solid var(--ms-border);
+  border-radius:10px;background:var(--ms-card);color:var(--ms-text);font:inherit;font-weight:600;
+}
+.ms-drawer-action{
+  width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;
+  gap:10px;padding:10px 0;border:0;border-bottom:1px solid var(--ms-border);
+  background:transparent;color:var(--ms-text);font:inherit;text-align:left;cursor:pointer;
+}
+.ms-drawer-action span{font-size:14px;font-weight:650}
+.ms-drawer-action b{color:var(--ms-accent);font-size:18px}
+.ms-drawer-note{margin:18px 0 0;color:var(--ms-muted);font-size:12px;line-height:1.5}
+.ms-drawer-links h4{margin:22px 0 8px;padding:0 12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ms-muted)}
+.ms-drawer-links a{min-height:46px;padding:10px 12px;border-radius:8px;font-size:16px;font-weight:650}
+.ms-drawer-links a:hover{background:var(--ms-soft);color:var(--ms-accent)}
+.ms-drawer-empty{display:block;padding:12px;color:var(--ms-muted)}
+@media(max-width:700px){
+ .ms-drawer{width:min(440px,92vw);grid-template-columns:minmax(0,1fr)}
+ .ms-drawer-settings{display:none}
+ .ms-drawer-navigation{padding:22px 20px 30px}
+ .ms-drawer-heading{margin-bottom:14px}
+ .ms-drawer-links a{min-height:48px;font-size:16px}
+}
