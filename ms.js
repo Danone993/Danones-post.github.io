@@ -90,60 +90,82 @@
     if (drawerBuilt) return; drawerBuilt = true;
     const cats = await categories();
     const wrap = document.createElement("div");
+    const isEn = () => document.documentElement.lang === "en";
+    const darkNow = () => document.body.classList.contains("dark");
+    const sortNow = () => {
+      const main = document.getElementById("sortOrder");
+      const mobile = document.getElementById("mobileSortOrder");
+      return (main && main.value) || (mobile && mobile.value) || "newest";
+    };
+    const navLink = (href, label) => '<a href="' + esc(href) + '">' + esc(label) + '</a>';
+    const categoryLinks = cats.map(c => navLink(c.link_url ? (BASE + c.link_url) : (BASE + "category.html?c=" + encodeURIComponent(c.slug)), c.name)).join("");
     wrap.innerHTML = `<div class="ms-drawer-bg" data-ms-close></div>
-      <nav class="ms-drawer" aria-label="Разделы" aria-hidden="true">
+      <nav class="ms-drawer" aria-label="Навигация" aria-hidden="true">
         <section class="ms-drawer-settings" aria-label="Настройки">
           <div class="ms-drawer-heading"><span>Настройки</span></div>
-          <label class="ms-drawer-setting"><span>Сортировка</span><select id="msDrawerSort" aria-label="Сортировка публикаций"><option value="newest">Сначала новые</option><option value="oldest">Сначала старые</option><option value="best">Сначала лучшие</option><option value="worst">Сначала худшие</option></select></label>
-          <button type="button" class="ms-drawer-action" data-ms-setting="theme"><span>Тема оформления</span><b id="msDrawerThemeIcon">☼</b></button>
-          <button type="button" class="ms-drawer-action" data-ms-setting="language"><span>Язык</span><b>RU / EN</b></button>
-          <p class="ms-drawer-note">Настройки применяются ко всему сайту.</p>
+          <label class="ms-drawer-setting"><span>Тема</span><select id="msDrawerTheme"><option value="light">Светлая</option><option value="dark">Тёмная</option></select></label>
+          <label class="ms-drawer-setting"><span>Язык</span><select id="msDrawerLanguage"><option value="ru">Русский</option><option value="en">English</option></select></label>
+          <label class="ms-drawer-setting"><span>Сортировка</span><select id="msDrawerSort"><option value="newest">Новые</option><option value="oldest">Старые</option><option value="best">Лучшие</option><option value="worst">Худшие</option></select></label>
+          <label class="ms-drawer-setting"><span>Размер текста</span><select id="msDrawerTextSize"><option value="normal">Обычный</option><option value="small">Маленький</option><option value="large">Большой</option></select></label>
         </section>
         <section class="ms-drawer-navigation">
           <div class="ms-drawer-heading"><span>Разделы</span><button class="ms-ibtn" data-ms-close aria-label="Закрыть меню">✕</button></div>
           <div class="ms-drawer-links">
-            <h4>Темы</h4>
-            ${cats.map(c => `<a href="${c.link_url ? BASE + esc(c.link_url) : BASE + "category.html?c=" + encodeURIComponent(c.slug)}">${esc(c.name)}</a>`).join("") || '<span class="ms-drawer-empty">Разделы пока не загружены</span>'}
-            <h4>Навигация</h4>
-            <a href="${BASE}picks.html">Подборки для вас</a>
-            <a href="${BASE}slovar.html">Словарь терминов</a>
-            <a href="${BASE}index.html">Главная</a>
-            <a href="${BASE}category.html">Все публикации</a>
-            <a href="${BASE}favorites.html">Избранное</a>
-            <a href="${BASE}premium.html">Premium</a>
-            <a href="${BASE}account.html">Личный кабинет</a>
+            <h4>Основное</h4>
+            ${navLink(BASE + "index.html", "Главная")}
+            ${navLink(BASE + "about.html", "О нас")}
+            <h4>Публикации</h4>
+            ${navLink(BASE + "picks.html", "Подборки для вас")}
+            ${categoryLinks}
+            ${navLink(BASE + "category.html", "Все публикации")}
+            <h4>Инструменты</h4>
+            ${navLink(BASE + "slovar.html", "Словарь терминов")}
+            ${navLink(BASE + "favorites.html", "Избранное")}
+            ${navLink(BASE + "premium.html", "Premium")}
+            ${navLink(BASE + "account.html", "Личный кабинет")}
           </div>
         </section>
       </nav>`;
     document.body.append(...wrap.children);
     document.querySelectorAll("[data-ms-close]").forEach(n => n.addEventListener("click", closeDrawer));
-    const ds = document.getElementById("msDrawerSort");
-    const sort = document.getElementById("sortOrder");
-    const mobileSort = document.getElementById("mobileSortOrder");
-    if (ds && sort) {
-      ds.value = sort.value || "newest";
-      ds.addEventListener("change", () => {
-        sort.value = ds.value;
-        sort.dispatchEvent(new Event("change", { bubbles: true }));
-        if (mobileSort) mobileSort.value = ds.value;
-      });
-      sort.addEventListener("change", () => { ds.value = sort.value; });
+    const theme = document.getElementById("msDrawerTheme");
+    const language = document.getElementById("msDrawerLanguage");
+    const sort = document.getElementById("msDrawerSort");
+    const size = document.getElementById("msDrawerTextSize");
+    const themeButton = () => document.getElementById("themeToggle") || document.getElementById("mobileThemeToggle");
+    const languageButton = () => document.getElementById("languageToggle") || document.getElementById("mobileLanguageToggle");
+    function syncSettings() {
+      if (theme) theme.value = darkNow() ? "dark" : "light";
+      if (language) language.value = isEn() ? "en" : "ru";
+      if (sort) sort.value = sortNow();
+      if (size) {
+        let v = "normal"; try { v = localStorage.getItem("ms-text-size") || "normal"; } catch(e) {}
+        size.value = ["small","normal","large"].includes(v) ? v : "normal";
+      }
     }
-    const themeBtn = wrap.querySelector('[data-ms-setting="theme"]');
-    const langBtn = wrap.querySelector('[data-ms-setting="language"]');
-    if (themeBtn) themeBtn.addEventListener("click", () => {
-      const t = document.getElementById("themeToggle") || document.getElementById("mobileThemeToggle");
-      if (t) t.click();
-      const dark = document.body.classList.contains("dark");
-      const icon = document.getElementById("msDrawerThemeIcon");
-      if (icon) icon.textContent = dark ? "☼" : "☾";
+    theme.addEventListener("change", () => {
+      if ((theme.value === "dark") !== darkNow()) {
+        const t = themeButton(); if (t) t.click();
+        else { document.body.classList.toggle("dark", theme.value === "dark"); try { localStorage.setItem("ms-theme", theme.value); } catch(e) {} }
+      }
+      syncSettings();
     });
-    if (langBtn) langBtn.addEventListener("click", () => {
-      const t = document.getElementById("languageToggle") || document.getElementById("mobileLanguageToggle");
-      if (t) t.click();
+    language.addEventListener("change", () => {
+      if ((language.value === "en") !== isEn()) { const t = languageButton(); if (t) t.click(); }
+      setTimeout(syncSettings, 80);
     });
-    const themeIcon = document.getElementById("msDrawerThemeIcon");
-    if (themeIcon) themeIcon.textContent = document.body.classList.contains("dark") ? "☼" : "☾";
+    sort.addEventListener("change", () => {
+      const main = document.getElementById("sortOrder"), mobile = document.getElementById("mobileSortOrder");
+      [main,mobile].forEach(el => { if (el) { if (![...el.options].some(o => o.value === sort.value)) { const op = document.createElement("option"); op.value = sort.value; op.textContent = sort.options[sort.selectedIndex].textContent; el.appendChild(op); } el.value = sort.value; el.dispatchEvent(new Event("change",{bubbles:true})); } });
+      try { localStorage.setItem("postSortOrder", sort.value); } catch(e) {}
+    });
+    size.addEventListener("change", () => {
+      document.documentElement.dataset.msTextSize = size.value;
+      try { localStorage.setItem("ms-text-size", size.value); } catch(e) {}
+    });
+    const mainSort = document.getElementById("sortOrder"), mobileSort = document.getElementById("mobileSortOrder");
+    [mainSort,mobileSort].forEach(el => { if (el) el.addEventListener("change", syncSettings); });
+    syncSettings();
     document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
   }
   async function openDrawer() { await buildDrawer(); document.body.classList.add("ms-open"); const d = document.querySelector(".ms-drawer"); d.setAttribute("aria-hidden", "false"); }
