@@ -92,13 +92,58 @@
     const wrap = document.createElement("div");
     wrap.innerHTML = `<div class="ms-drawer-bg" data-ms-close></div>
       <nav class="ms-drawer" aria-label="Разделы" aria-hidden="true">
-        <div class="ms-row" style="justify-content:space-between"><b style="font-size:18px">Разделы</b><button class="ms-ibtn" data-ms-close aria-label="Закрыть">✕</button></div>
-        <h4>Темы</h4>${cats.map(c => `<a href="${c.link_url ? BASE + esc(c.link_url) : BASE + "category.html?c=" + encodeURIComponent(c.slug)}">${esc(c.name)}</a>`).join("") || '<span style="color:var(--ms-muted)">Скоро здесь появятся разделы</span>'}
-        <h4>Навигация</h4>
-        <a href="${BASE}slovar.html">Словарь терминов</a><a href="${BASE}index.html">Главная</a><a href="${BASE}category.html">Все публикации</a><a href="${BASE}favorites.html">Избранное</a><a href="${BASE}premium.html">Premium</a><a href="${BASE}account.html">Личный кабинет</a>
+        <section class="ms-drawer-settings" aria-label="Настройки">
+          <div class="ms-drawer-heading"><span>Настройки</span></div>
+          <label class="ms-drawer-setting"><span>Сортировка</span><select id="msDrawerSort" aria-label="Сортировка публикаций"><option value="newest">Сначала новые</option><option value="oldest">Сначала старые</option><option value="best">Сначала лучшие</option><option value="worst">Сначала худшие</option></select></label>
+          <button type="button" class="ms-drawer-action" data-ms-setting="theme"><span>Тема оформления</span><b id="msDrawerThemeIcon">☼</b></button>
+          <button type="button" class="ms-drawer-action" data-ms-setting="language"><span>Язык</span><b>RU / EN</b></button>
+          <p class="ms-drawer-note">Настройки применяются ко всему сайту.</p>
+        </section>
+        <section class="ms-drawer-navigation">
+          <div class="ms-drawer-heading"><span>Разделы</span><button class="ms-ibtn" data-ms-close aria-label="Закрыть меню">✕</button></div>
+          <div class="ms-drawer-links">
+            <h4>Темы</h4>
+            ${cats.map(c => `<a href="${c.link_url ? BASE + esc(c.link_url) : BASE + "category.html?c=" + encodeURIComponent(c.slug)}">${esc(c.name)}</a>`).join("") || '<span class="ms-drawer-empty">Разделы пока не загружены</span>'}
+            <h4>Навигация</h4>
+            <a href="${BASE}picks.html">Подборки для вас</a>
+            <a href="${BASE}slovar.html">Словарь терминов</a>
+            <a href="${BASE}index.html">Главная</a>
+            <a href="${BASE}category.html">Все публикации</a>
+            <a href="${BASE}favorites.html">Избранное</a>
+            <a href="${BASE}premium.html">Premium</a>
+            <a href="${BASE}account.html">Личный кабинет</a>
+          </div>
+        </section>
       </nav>`;
     document.body.append(...wrap.children);
     document.querySelectorAll("[data-ms-close]").forEach(n => n.addEventListener("click", closeDrawer));
+    const ds = document.getElementById("msDrawerSort");
+    const sort = document.getElementById("sortOrder");
+    const mobileSort = document.getElementById("mobileSortOrder");
+    if (ds && sort) {
+      ds.value = sort.value || "newest";
+      ds.addEventListener("change", () => {
+        sort.value = ds.value;
+        sort.dispatchEvent(new Event("change", { bubbles: true }));
+        if (mobileSort) mobileSort.value = ds.value;
+      });
+      sort.addEventListener("change", () => { ds.value = sort.value; });
+    }
+    const themeBtn = wrap.querySelector('[data-ms-setting="theme"]');
+    const langBtn = wrap.querySelector('[data-ms-setting="language"]');
+    if (themeBtn) themeBtn.addEventListener("click", () => {
+      const t = document.getElementById("themeToggle") || document.getElementById("mobileThemeToggle");
+      if (t) t.click();
+      const dark = document.body.classList.contains("dark");
+      const icon = document.getElementById("msDrawerThemeIcon");
+      if (icon) icon.textContent = dark ? "☼" : "☾";
+    });
+    if (langBtn) langBtn.addEventListener("click", () => {
+      const t = document.getElementById("languageToggle") || document.getElementById("mobileLanguageToggle");
+      if (t) t.click();
+    });
+    const themeIcon = document.getElementById("msDrawerThemeIcon");
+    if (themeIcon) themeIcon.textContent = document.body.classList.contains("dark") ? "☼" : "☾";
     document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
   }
   async function openDrawer() { await buildDrawer(); document.body.classList.add("ms-open"); const d = document.querySelector(".ms-drawer"); d.setAttribute("aria-hidden", "false"); }
