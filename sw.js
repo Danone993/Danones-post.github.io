@@ -1,4 +1,4 @@
-const CACHE_VERSION = "mp-navigation-v5";
+const CACHE_VERSION = "mp-navigation-v6";
 const PRECACHE = [
   "./index.html", "./article.html", "./category.html", "./favorites.html",
   "./premium.html", "./login.html", "./account.html", "./slovar.html",
