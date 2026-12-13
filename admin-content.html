@@ -15,8 +15,9 @@ const slugify=s=>s.toLowerCase().split("").map(c=>T[c]??c).join("").replace(/[^a
 const inp=(id,label,val="",type="text",extra="")=>`<div class="ms-field"><label for="${id}">${label}</label><input id="${id}" type="${type}" value="${esc(val)}" ${extra}></div>`;
 const note=(t,k="ok")=>{document.getElementById("note").innerHTML=t?`<div class="ms-msg ${k}">${esc(t)}</div>`:""};
 if(!st.user){location.replace(MS.loginUrl());return}
-const {data:isAdm}=await sb.rpc("is_admin");
-if(!isAdm){app.innerHTML='<div class="ms-empty"><p><b>Нет доступа</b></p><p>Эта страница только для администратора.</p></div>';return}
+const {data:isAdm,error:adminCheckError}=await sb.rpc("is_admin");
+if(adminCheckError){console.error("Admin access check failed:",adminCheckError);app.innerHTML='<div class="ms-empty"><p><b>Не удалось проверить права администратора</b></p><p>Проверьте подключение и повторите загрузку страницы.</p></div>';return}
+if(isAdm!==true){app.innerHTML='<div class="ms-empty"><p><b>Нет доступа</b></p><p>Эта страница только для администратора.</p></div>';return}
 let tab="a";
 app.innerHTML='<h1 class="ms-h1">Админка контента</h1><div class="ms-tabs" style="max-width:760px"><button id="ta" class="on">Публикации</button><button id="tc">Категории</button><button id="ts">Статистика</button><button id="tb">Источники</button><button id="tf">ИИ-фактчек</button></div><p><a class="ms-btn" href="admin-promos.html">🎟 Управление промокодами</a></p><div id="note"></div><div id="view"></div>';
 const v=document.getElementById("view");
