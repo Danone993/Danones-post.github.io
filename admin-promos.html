@@ -34,6 +34,7 @@
    </div>
    <div class="ms-row">
     <div class="ms-field" id="discountField" style="flex:1;min-width:150px"><label for="percent">Скидка, %</label><input id="percent" type="number" min="1" max="90" value="25"></div>
+    <div class="ms-field" id="discountMonthsField" style="flex:1;min-width:190px"><label for="discountMonths">Срок скидочного Premium, месяцев</label><input id="discountMonths" type="number" min="1" max="999999" step="1" placeholder="Пусто — тариф на 10/31 день"></div>
     <div class="ms-field" id="monthsField" style="flex:1;min-width:190px;display:none"><label for="premiumMonths">Срок Premium, месяцев</label><input id="premiumMonths" type="number" min="1" max="999999" step="1" placeholder="Например, 12"></div>
     <div class="ms-field" style="flex:1;min-width:150px"><label for="peruser">Использований на аккаунт</label><input id="peruser" type="number" min="1" max="100" value="1" required></div>
     <div class="ms-field" style="flex:1;min-width:150px"><label for="total">Всего использований</label><input id="total" type="number" min="1" placeholder="Без лимита"></div>
@@ -42,14 +43,14 @@
     <div class="ms-field" style="flex:1;min-width:220px"><label for="starts">Начало действия</label><input id="starts" type="datetime-local"></div>
     <div class="ms-field" style="flex:1;min-width:220px"><label for="expires">Деактивация</label><input id="expires" type="datetime-local"></div>
    </div>
-   <p style="font-size:12px;color:var(--ms-muted);margin:0 0 14px">Для подарочного Premium можно задать от 1 до 999999 календарных месяцев. Срок прибавляется к текущей подписке пользователя, если она ещё активна. Пустой общий лимит означает отсутствие ограничения; пустая дата окончания — без срока.</p>
+   <p style="font-size:12px;color:var(--ms-muted);margin:0 0 14px">Для скидки можно оставить срок пустым (старые тарифы на 10/31 день) или задать 1–999999 месяцев. Цена многомесячного тарифа — 150 ⭐ за календарный месяц до скидки. Подарочный Premium выдаёт месяцы бесплатно. Срок подписки прибавляется к уже действующей подписке. Пустой общий лимит означает отсутствие ограничения.</p>
    <button class="ms-btn primary" id="save" type="submit">Создать промокод</button>
   </form>
  </section>
  <div class="ms-row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Существующие промокоды</h2><button class="ms-btn" id="refresh">Обновить</button></div>
  <div id="list" style="margin-top:12px">Загрузка…</div>`;
  const $=id=>document.getElementById(id);
- const syncPromoType=()=>{const gift=$("promoType").value==="premium_months";$("discountField").style.display=gift?"none":"block";$("monthsField").style.display=gift?"block":"none";$("percent").required=!gift;$("premiumMonths").required=gift};
+ const syncPromoType=()=>{const gift=$("promoType").value==="premium_months";$("discountField").style.display=gift?"none":"block";$("discountMonthsField").style.display=gift?"none":"block";$("monthsField").style.display=gift?"block":"none";$("percent").required=!gift;$("premiumMonths").required=gift;$("discountMonths").required=false};
  $("promoType").addEventListener("change",syncPromoType);syncPromoType();
  const notice=(message,type="ok")=>{$("notice").innerHTML=message?`<div class="ms-msg ${type}">${esc(message)}</div>`:""};
  $("generate").onclick=()=>{$("code").value="MP-"+Math.random().toString(36).slice(2,8).toUpperCase()};
@@ -65,7 +66,7 @@
      const status=p.max_uses!==null&&p.uses_count>=p.max_uses?"Лимит исчерпан":!p.active?"Отключён":p.expires_at&&new Date(p.expires_at)<=now()?"Истёк":new Date(p.starts_at)>now()?"Ожидает":"Активен";
      const ended=status!=="Активен"&&status!=="Ожидает";
      return `<tr style="border-top:1px solid var(--ms-border);vertical-align:top">
-      <td style="padding:11px 6px"><b>${esc(p.code)}</b></td><td>${p.promo_type==="premium_months"?"Подарочный Premium":"Скидка"}</td><td>${p.promo_type==="premium_months"?`${Number(p.premium_months).toLocaleString("ru-RU")} мес.`:`${p.discount_percent}%`}</td><td>${p.max_uses_per_user}</td>
+      <td style="padding:11px 6px"><b>${esc(p.code)}</b></td><td>${p.promo_type==="premium_months"?"Подарочный Premium":"Скидка"}</td><td>${p.promo_type==="premium_months"?`${Number(p.premium_months).toLocaleString("ru-RU")} мес. бесплатно`:`${p.discount_percent}%${p.discount_months?` · ${Number(p.discount_months).toLocaleString("ru-RU")} мес.`:" · 10/31 день"}`}</td><td>${p.max_uses_per_user}</td>
       <td>${p.max_uses===null?"∞":p.max_uses}</td><td>${p.uses_count}${p.max_uses!==null?" / "+p.max_uses:""}</td>
       <td style="min-width:150px">с ${date(p.starts_at)}<br>до ${date(p.expires_at)}</td>
       <td><span class="ms-tag">${status}</span></td>
@@ -84,7 +85,7 @@
    const starts=$("starts").value?new Date($("starts").value).toISOString():new Date().toISOString();
    const expires=$("expires").value?new Date($("expires").value).toISOString():null;
    const gift=$("promoType").value==="premium_months";
-   const body={code:$("code").value.trim(),promo_type:gift?"premium_months":"discount",premium_months:gift?Number($("premiumMonths").value):null,discount_percent:gift?0:Number($("percent").value),max_uses_per_user:Number($("peruser").value),max_uses:$("total").value===""?null:Number($("total").value),starts_at:starts,expires_at:expires};
+   const body={code:$("code").value.trim(),promo_type:gift?"premium_months":"discount",premium_months:gift?Number($("premiumMonths").value):null,discount_months:gift||$("discountMonths").value===""?null:Number($("discountMonths").value),discount_percent:gift?0:Number($("percent").value),max_uses_per_user:Number($("peruser").value),max_uses:$("total").value===""?null:Number($("total").value),starts_at:starts,expires_at:expires};
    await request("POST",body);notice("Промокод создан.");$("create").reset();$("percent").value=25;$("peruser").value=1;syncPromoType();await load();
   }catch(err){notice(err.message,"err")}finally{button.disabled=false}
  };
