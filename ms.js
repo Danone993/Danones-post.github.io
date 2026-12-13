@@ -98,7 +98,7 @@
       return (main && main.value) || (mobile && mobile.value) || "newest";
     };
     const navLink = (href, label) => '<a href="' + esc(href) + '">' + esc(label) + '</a>';
-    const categoryLinks = cats.map(c => navLink(c.link_url ? (BASE + c.link_url) : (BASE + "category.html?c=" + encodeURIComponent(c.slug)), c.name)).join("");
+    const categoryLinks = cats.filter(c => !/подборки\s+для\s+вас/i.test(String(c.name || "")) && !/^(picks|подборки-для-вас)$/i.test(String(c.slug || "").trim())).map(c => navLink(c.link_url ? (BASE + c.link_url) : (BASE + "category.html?c=" + encodeURIComponent(c.slug)), c.name)).join("");
     wrap.innerHTML = `<div class="ms-drawer-bg" data-ms-close></div>
       <nav class="ms-drawer" aria-label="Навигация" aria-hidden="true">
         <section class="ms-drawer-settings" aria-label="Настройки">
