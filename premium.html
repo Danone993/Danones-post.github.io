@@ -16,9 +16,9 @@ app.innerHTML=`<h1 class="ms-h1">Premium</h1><p class="ms-lead">Медицинс
 <section class="ms-plan hi"><span class="ms-tag">Рекомендуем</span><h3>Premium</h3><p style="color:var(--ms-muted);margin:0">Новые материалы каждый день</p><ul><li>Всё из бесплатного тарифа</li><li>Дополнительные публикации во всех разделах</li><li>Весь Premium-архив</li><li>Новые Premium-материалы ежедневно</li></ul>${act?`<div class="ms-msg ok">Premium активен до ${fmtDate(st.premiumUntil)}</div>`:'<a class="ms-btn" href="#promo">Есть промокод?</a>'}
 <div style="margin-top:16px"><b style="display:block;margin-bottom:8px">Оплата звёздами Telegram</b><div class="ms-row"><button class="ms-btn primary" data-buy="10">10 дней · 50 ⭐</button><button class="ms-btn primary" data-buy="31">31 день · 150 ⭐</button></div><div id="sm" style="margin-top:12px"></div></div></section></div>
 <section class="ms-panel" id="promo" style="max-width:520px"><h2 style="margin-top:0">Промокод на скидку</h2><p class="ms-lead" style="margin-bottom:14px">Этот код уменьшает стоимость выбранного тарифа при оплате.</p><div id="pm"></div>
-<form id="pf" class="ms-row"><input id="pc" type="text" placeholder="Промокод" autocomplete="off" maxlength="64" style="flex:1;min-width:160px;font:inherit;padding:12px 14px;border:1px solid var(--ms-border);border-radius:12px;background:var(--ms-card);color:var(--ms-text);text-transform:uppercase"><button class="ms-btn primary">Сохранить код</button></form></section>
+<form id="pf" class="ms-row"><input id="pc" type="text" placeholder="Промокод" autocomplete="off" maxlength="64" style="flex:1;min-width:160px;font:inherit;padding:12px 14px;border:1px solid var(--ms-border);border-radius:12px;background:var(--ms-card);color:var(--ms-text);text-transform:uppercase"><button class="ms-btn primary">Применить код</button></form><div id="multiMonthBuy" style="display:none;margin-top:16px"><label for="monthsToBuy" style="display:block;margin-bottom:7px">Срок Premium по промокоду, месяцев</label><div class="ms-row"><input id="monthsToBuy" type="number" min="1" max="999999" step="1" value="12" style="flex:1;min-width:120px;font:inherit;padding:12px 14px;border:1px solid var(--ms-border);border-radius:12px;background:var(--ms-card);color:var(--ms-text)"><button class="ms-btn primary" type="button" id="buyMonthsBtn">Получить счёт</button></div><p style="font-size:12px;color:var(--ms-muted);margin:8px 0 0">Укажите срок, заданный администратором для этого промокода. Сервер проверит его перед созданием счёта.</p></div></section>
 <section class="ms-panel" id="giftPromo" style="max-width:520px;margin-top:18px"><h2 style="margin-top:0">Подарочный Premium</h2><p class="ms-lead" style="margin-bottom:14px">Введите подарочный код, чтобы сразу активировать указанное количество месяцев Premium. Если подписка уже действует, срок прибавится к её окончанию.</p><form id="giftPromoForm" class="ms-row"><input id="giftPromoCode" type="text" placeholder="Подарочный промокод" autocomplete="off" maxlength="32" required style="flex:1;min-width:160px;font:inherit;padding:12px 14px;border:1px solid var(--ms-border);border-radius:12px;background:var(--ms-card);color:var(--ms-text);text-transform:uppercase"><button class="ms-btn primary" id="giftPromoSubmit">Активировать</button></form><div id="giftPromoMessage" style="margin-top:12px"></div></section>`;
-document.getElementById("pf").addEventListener("submit",e=>{e.preventDefault();activePromoCode=document.getElementById("pc").value.trim().toUpperCase();const m=document.getElementById("pm");if(!activePromoCode){m.innerHTML='<div class="ms-msg err">Введите промокод.</div>';return}m.innerHTML='<div class="ms-msg ok">Код сохранён. Выберите срок Premium — сервер проверит скидку при создании счёта.</div>';});
+document.getElementById("pf").addEventListener("submit",e=>{e.preventDefault();activePromoCode=document.getElementById("pc").value.trim().toUpperCase();const m=document.getElementById("pm");if(!activePromoCode){document.getElementById("multiMonthBuy").style.display="none";m.innerHTML='<div class="ms-msg err">Введите промокод.</div>';return}document.getElementById("multiMonthBuy").style.display="block";m.innerHTML='<div class="ms-msg ok">Код сохранён. Выберите обычный тариф или укажите срок для многомесячного счёта.</div>';});
 document.getElementById("giftPromoForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const input=document.getElementById("giftPromoCode"),button=document.getElementById("giftPromoSubmit"),message=document.getElementById("giftPromoMessage");
@@ -44,24 +44,33 @@ document.getElementById("giftPromoForm").addEventListener("submit",async e=>{
 const TG=window.Telegram&&Telegram.WebApp,inTG=!!(TG&&TG.initData);
 const BOT="https://t.me/moldavskayproslyshka_bot/k3Jd9xQ2mLp7Zt41",FN="https://bjyfhovdoxhxfsmspsia.supabase.co/functions/v1/create-premium-invoice";
 const sm=(t,k="ok")=>{document.getElementById("sm").innerHTML=`<div class="ms-msg ${k}">${esc(t)}</div>`};
+async function createAndOpenInvoice(payload){
+ sm("Создаём счёт…");
+ const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+ const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"Ошибка");
+ if(payload.promo_code&&!d.quote)throw new Error("Сервер не подтвердил скидку. Счёт не открыт.");
+ if(d.quote)sm("Промокод "+d.quote.code+": скидка "+d.quote.discount_percent+"%. Срок "+(d.quote.months?d.quote.months+" мес.":"по выбранному тарифу")+". К оплате "+d.quote.final_stars+" ⭐.");
+ if(!inTG){location.href=d.link;return}
+ TG.openInvoice(d.link,async status=>{
+  if(status==="paid"){sm("Оплата прошла. Активируем Premium…");
+   for(let i=0;i<10;i++){await new Promise(x=>setTimeout(x,1500));await MS.refresh();if(MS.isPremium()){sm("Premium активен до "+fmtDate(MS.st.premiumUntil)+".");return}}
+   sm("Платёж получен. Если Premium не появился, обновите страницу через минуту.");
+  }else if(status==="cancelled")sm("Оплата отменена.","err");else if(status==="failed")sm("Не удалось оплатить.","err");
+ });
+}
 async function buy(days){
  if(!st.user){location.href=MS.loginUrl();return}
- sm("Создаём счёт…");
- try{
-  const payload={days,access_token:st.session.access_token};if(activePromoCode)payload.promo_code=activePromoCode;
-  const r=await fetch(FN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-  const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"Ошибка");
-  if(activePromoCode&&!d.quote)throw new Error("Сервер не подтвердил скидку. Счёт не открыт.");
-  if(d.quote)sm("Промокод "+d.quote.code+": скидка "+d.quote.discount_percent+"%. К оплате "+d.quote.final_stars+" ⭐.");
-  if(!inTG){location.href=d.link;return}
-  TG.openInvoice(d.link,async status=>{
-   if(status==="paid"){sm("Оплата прошла. Активируем Premium…");
-    for(let i=0;i<10;i++){await new Promise(x=>setTimeout(x,1500));await MS.refresh();if(MS.isPremium()){sm("Premium активен до "+fmtDate(MS.st.premiumUntil)+".");return}}
-    sm("Платёж получен. Если Premium не появился, обновите страницу через минуту.");
-   }else if(status==="cancelled")sm("Оплата отменена.","err");else if(status==="failed")sm("Не удалось оплатить.","err");
-  });
- }catch(e){sm(e.message||"Ошибка","err")}
+ try{const payload={days,access_token:st.session.access_token};if(activePromoCode)payload.promo_code=activePromoCode;await createAndOpenInvoice(payload)}
+ catch(e){sm(e.message||"Ошибка","err")}
 }
+async function buyMonths(months){
+ if(!st.user){location.href=MS.loginUrl();return}
+ if(!activePromoCode){sm("Сначала введите и примените скидочный промокод.","err");return}
+ if(!Number.isInteger(months)||months<1||months>999999){sm("Количество месяцев должно быть от 1 до 999999.","err");return}
+ try{await createAndOpenInvoice({months,promo_code:activePromoCode,access_token:st.session.access_token})}
+ catch(e){sm(e.message||"Ошибка","err")}
+}
+document.getElementById("buyMonthsBtn").addEventListener("click",()=>buyMonths(Number(document.getElementById("monthsToBuy").value)));
 document.querySelectorAll("[data-buy]").forEach(b=>b.addEventListener("click",()=>buy(Number(b.dataset.buy))));
 const want=Number(new URLSearchParams(location.search).get("buy"));
 if((want===10||want===31)&&inTG&&st.user)buy(want);
