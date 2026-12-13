@@ -29,7 +29,7 @@
   <form id="create">
    <div class="ms-field"><label for="promoType">Тип промокода</label><select id="promoType" style="width:100%;padding:12px;border:1px solid var(--ms-border);border-radius:12px;background:var(--ms-card);color:var(--ms-text);font:inherit"><option value="discount">Скидка на оплату Premium</option><option value="premium_months">Подарочный Premium на месяцы</option></select></div>
    <div class="ms-row" style="align-items:end">
-    <div class="ms-field" style="flex:1;min-width:190px"><label for="code">Промокод</label><input id="code" maxlength="32" required pattern="[A-Za-z0-9_-]{3,32}" placeholder="Например, WINTER25" style="text-transform:uppercase"></div>
+    <div class="ms-field" style="flex:1;min-width:190px"><label for="code">Промокод</label><input id="code" maxlength="32" required pattern="[A-Za-z0-9_-]{2,32}" placeholder="Например, WINTER25" style="text-transform:uppercase"></div>
     <button class="ms-btn" type="button" id="generate">Сгенерировать</button>
    </div>
    <div class="ms-row">
