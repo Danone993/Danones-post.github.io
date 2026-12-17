@@ -1,8 +1,8 @@
-const CACHE_VERSION = "mp-navigation-v12";
+const CACHE_VERSION = "mp-navigation-v13";
 const PRECACHE = [
   "./index.html", "./article.html", "./category.html", "./favorites.html",
   "./premium.html", "./login.html", "./account.html", "./slovar.html",
-  "./ms.js?v=20261218-premium-fix-2", "./ms.css", "./ms-language.js", "./ms-nav.js",
+  "./ms.js?v=20261218-date-format-1", "./ms.css", "./ms-language.js", "./ms-nav.js",
   "./favicon.png", "./logo-light.png", "./logo-dark.png"
 ];
 self.addEventListener("install", event => {
