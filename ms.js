@@ -24,7 +24,7 @@
     // PostgreSQL can return dates with years far beyond JavaScript Date's
     // supported range (for example, year 252030). Such a future year is
     // still a valid active Premium expiration, even if Date cannot parse it.
-    const match = String(value).match(/^(\\d{4,6})-(\\d{2})-(\\d{2})/);
+    const match = String(value).match(/^(\d{4,6})-(\d{2})-(\d{2})/);
     if (match) {
       const year = Number(match[1]);
       const currentYear = new Date().getFullYear();
