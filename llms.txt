@@ -6,6 +6,58 @@
 - Главная: https://danone993.github.io/Danones-post.github.io/
 - Все публикации: https://danone993.github.io/Danones-post.github.io/articles/
 
+## Ошибка выжившего: почему мы учимся на успехах и забываем о провалах
+https://danone993.github.io/Danones-post.github.io/article.html?a=oshibka-vyzhivshego-pochemu-my-vidim-tolko-uspeh
+Что такое ошибка выжившего, как она проявляется в статистике, бизнесе и повседневной жизни и почему важно учитывать отсутствующие данные.
+
+## Почему привычная карта мира обманывает нас
+https://danone993.github.io/Danones-post.github.io/article.html?a=pochemu-karta-mira-iskazhaet-razmery
+Как работают картографические проекции, почему Меркатор увеличивает полярные области и какую карту выбрать для разных задач.
+
+## Ноль: как человечество научилось считать ничто
+https://danone993.github.io/Danones-post.github.io/article.html?a=istoriya-nul-kak-chelovechestvo-nauchilos-schitat-nichto
+История нуля: Вавилон, майя, Индия, Брахмагупта и распространение десятичной позиционной системы счисления.
+
+## Почему моря и океаны бывают разного цвета
+https://danone993.github.io/Danones-post.github.io/article.html?a=pochemu-morya-raznogo-tsveta
+Свет, глубина, взвешенные частицы и микроскопическая жизнь меняют оттенки воды.
+
+## Как книга стала массовым предметом
+https://danone993.github.io/Danones-post.github.io/article.html?a=kak-kniga-stala-massovoy
+От рукописных свитков до печатного станка и библиотек для миллионов.
+
+## Почему цены часто заканчиваются на 99
+https://danone993.github.io/Danones-post.github.io/article.html?a=pochemu-ceny-zakanchivayutsya-na-99
+Психология ценников, эффект левой цифры и ограничения маркетингового приёма.
+
+## Почему человечество не перешло на один общий язык
+https://danone993.github.io/Danones-post.github.io/article.html?a=pochemu-net-edinogo-yazyka
+Эсперанто, языковое разнообразие и трудности языкового планирования.
+
+## Почему люди переезжают в города
+https://danone993.github.io/Danones-post.github.io/article.html?a=pochemu-lyudi-pereezzhayut-v-goroda
+Работа, образование, инфраструктура и обратная сторона урбанизации.
+
+## Письменность: как человечество научилось сохранять речь
+https://danone993.github.io/Danones-post.github.io/article.html?a=kak-chelovechestvo-izobrelo-pismennost
+От хозяйственных отметок до алфавитов — путь, изменивший память и общество.
+
+## Почему большой выбор иногда мешает выбрать
+https://danone993.github.io/Danones-post.github.io/article.html?a=pochemu-bolshoy-vybor-meshaet
+Психология решений, перегрузка вариантами и ситуации, когда десятки возможностей утомляют.
+
+## Как появились фамилии и почему они закрепились
+https://danone993.github.io/Danones-post.github.io/article.html?a=kak-poyavilis-familii
+От прозвищ и ремёсел до наследственных имён: история идентификации людей.
+
+## Почему у денег так много номиналов
+https://danone993.github.io/Danones-post.github.io/article.html?a=zachem-deneg-raznye-nominaly
+Зачем нужны мелкие монеты, крупные купюры и почему денежный ряд меняется.
+
+## Миф о рогатых шлемах викингов: откуда взялся образ
+https://danone993.github.io/Danones-post.github.io/article.html?a=mif-o-rogatyh-shlemah-vikingov
+Популярная картинка скандинавского воина — во многом продукт искусства Нового времени.
+
 ## Почему ночью темно, если во Вселенной так много звёзд?
 https://danone993.github.io/Danones-post.github.io/article.html?a=pochemu-nochnoe-nebo-temno-paradoks-olbersa
 Почему ночное небо чёрное, если во Вселенной так много звёзд? Разбираем парадокс Ольберса, возраст Вселенной, красное смещение и реликтовое излучение.
@@ -13,6 +65,18 @@ https://danone993.github.io/Danones-post.github.io/article.html?a=pochemu-nochno
 ## Почему мозг видит лица в облаках: как работает парейдолия
 https://danone993.github.io/Danones-post.github.io/article.html?a=pochemu-mozg-vidit-lica-v-oblakah-pareidoliya
 Что такое парейдолия, почему мозг распознаёт лица в случайных формах и как ожидания влияют на восприятие.
+
+## Почему язык полон выражений, которые нельзя понимать буквально
+https://danone993.github.io/Danones-post.github.io/article.html?a=pochemu-yazyk-polon-ustoychivyh-vyrazheniy
+От «бить баклуши» до «держать камень за пазухой»: как рождаются фразеологизмы.
+
+## Почему у Земли появились часовые пояса
+https://danone993.github.io/Danones-post.github.io/article.html?a=pochemu-poyavilis-chasovye-poyasa
+Как железные дороги, телеграф и астрономия заставили мир договориться о времени.
+
+## Средневековье без грязных мифов: каким был обычный день
+https://danone993.github.io/Danones-post.github.io/article.html?a=srednevekovye-budni-bez-mifov
+Города, ремёсла, торговля и повседневность людей Средних веков.
 
 ## (Часть 1)Физиология выгорания и «лени»: почему прокрастинация и апатия — это защитный механизм истощенной нервной системы, а не дефицит силы воли
 https://danone993.github.io/Danones-post.github.io/article.html?a=fiziologiya-vygoraniya-i-leni-pochemu-prokrastinaciya-i-apat-j7co
