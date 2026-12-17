@@ -16,7 +16,24 @@
   const st = { user: null, session: null, premiumUntil: null, favs: new Set() };
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const fmtDate = d => d ? new Date(d).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }) : "";
+  const fmtDate = d => {
+    if (!d) return "";
+    const value = String(d);
+    const extended = value.match(/^(\\d{5,6})-(\\d{2})-(\\d{2})/);
+    if (extended) {
+      const months = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+      const month = Number(extended[2]);
+      const day = Number(extended[3]);
+      if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+        return day + " " + months[month - 1] + " " + extended[1] + " г.";
+      }
+      return value;
+    }
+    const date = new Date(d);
+    return Number.isFinite(date.getTime())
+      ? date.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })
+      : value;
+  };
   const isPremium = () => {
     const value = st.premiumUntil;
     if (!value) return false;
