@@ -17,7 +17,24 @@
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const fmtDate = d => d ? new Date(d).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }) : "";
-  const isPremium = () => !!st.premiumUntil && new Date(st.premiumUntil) > new Date();
+  const isPremium = () => {
+    const value = st.premiumUntil;
+    if (!value) return false;
+
+    // PostgreSQL can return dates with years far beyond JavaScript Date's
+    // supported range (for example, year 252030). Such a future year is
+    // still a valid active Premium expiration, even if Date cannot parse it.
+    const match = String(value).match(/^(\\d{4,6})-(\\d{2})-(\\d{2})/);
+    if (match) {
+      const year = Number(match[1]);
+      const currentYear = new Date().getFullYear();
+      if (year > currentYear) return true;
+      if (year < currentYear) return false;
+    }
+
+    const expiration = new Date(value);
+    return Number.isFinite(expiration.getTime()) && expiration > new Date();
+  };
   const ICON_BM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
 
   async function refresh() {
