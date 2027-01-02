@@ -377,5 +377,5 @@
     if (document.readyState !== "loading") run(); else document.addEventListener("DOMContentLoaded", run); })();
 
   window.MS = { sb, st, BASE, esc, fmtDate, isPremium, refresh, categories, toast, safeNext, loginUrl, cardHTML, bookmarkBtn, header, openDrawer, closeDrawer, fetchArticle, activatePromo, ICON_BM, noteRead, rankRecs, renderRecs, initCharts,
-    ready: refresh().then(s => { trackVisit(); trackAnon(); return s; }), track };
+    ready: refresh().then(s => { trackVisit(); if (!s.user) trackAnon(); return s; }), track };
 })();
