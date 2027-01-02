@@ -1771,8 +1771,8 @@ An analysis of the Mellstroy phenomenon and the dynamics of public opinion shows
 
 <script>
 (() => {
-  const SUPABASE_URL = "https://bjyfhovdoxhxfsmspsia.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_RKgkQcjeAkju2ed-ppJolw_XjkS6hct";
+  const SUPABASE_URL = "https://zfjkwdmfhbyohdmqogvp.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_tMdL5NeAF9g2ikjt_LFNSg_wzvDm37e";
   const REST = `${SUPABASE_URL}/rest/v1`;
   const headers = {
     apikey: SUPABASE_KEY,
@@ -1815,72 +1815,32 @@ An analysis of the Mellstroy phenomenon and the dynamics of public opinion shows
 
   const postId = post => post.dataset.postDate || post.dataset.date || post.querySelector("h2")?.textContent.trim() || "unknown-post";
 
-  function localVisitKey() {
-    const d = new Date();
-    return `mp_visit_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-  }
-
-  function localStart(type) {
-    const now = new Date();
-    if (type === "today") return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    if (type === "month") return new Date(now.getFullYear(), now.getMonth(), 1);
-    return new Date(now.getFullYear(), 0, 1);
-  }
-
-  async function countVisits(start) {
-    const params = new URLSearchParams({ select: "id" });
-    if (start) params.set("visited_at", "gte." + start.toISOString());
-    const response = await fetchWithTimeout(`${REST}/site_visits?${params}`, {
-      method: "GET",
-      headers: { ...headers, Prefer: "count=exact", Range: "0-0" },
-      cache: "no-store"
-    });
-    if (!response.ok) throw new Error(`Visits HTTP ${response.status}`);
-    const range = response.headers.get("content-range") || "";
-    const match = range.match(/\/([0-9]+|\*)$/);
-    if (match && match[1] !== "*") return Number(match[1]);
-    const rows = await response.json();
-    return Array.isArray(rows) ? rows.length : 0;
-  }
-
-  async function registerVisit() {
-    const key = localVisitKey();
-    if (mpStorage.get(key)) return;
-    try {
-      const response = await fetchWithTimeout(`${REST}/site_visits`, {
-        method: "POST",
-        headers: { ...headers, "Content-Type": "application/json", Prefer: "return=minimal" },
-        body: "{}"
-      });
-      if (response.ok) mpStorage.set(key, "1");
-    } catch (error) {
-      console.warn("Global visit registration:", error);
-    }
-  }
-
-  async function updateOneVisitStat(type, elementId) {
-    const el = document.getElementById(elementId);
-    if (!el) return;
-    try {
-      const value = await countVisits(type === "total" ? null : localStart(type));
-      el.textContent = value.toLocaleString("ru-RU");
-      el.dataset.statState = "ready";
-    } catch (error) {
-      el.textContent = "—";
-      el.dataset.statState = "unavailable";
-      console.warn(`Visit stat ${type}:`, error);
-    }
-  }
-
   async function updateVisitStats() {
-    // Registration must never block the three read requests.
-    registerVisit();
-    await Promise.all([
-      updateOneVisitStat("today", "visitsToday"),
-      updateOneVisitStat("total", "visitsTotal"),
-      updateOneVisitStat("month", "visitsMonth"),
-      updateOneVisitStat("year", "visitsYear")
-    ]);
+    const ids = { today: "visitsToday", month: "visitsMonth", year: "visitsYear", total: "visitsTotal" };
+    try {
+      const response = await fetchWithTimeout(`${REST}/rpc/get_public_visit_stats`, {
+        method: "POST",
+        headers: { ...headers, "Content-Type": "application/json" },
+        body: "{}",
+        cache: "no-store"
+      });
+      if (!response.ok) throw new Error(`Visit stats HTTP ${response.status}`);
+      const result = await response.json();
+      const stats = Array.isArray(result) ? result[0] : result;
+      if (!stats) throw new Error("Visit stats response is empty");
+      for (const [type, id] of Object.entries(ids)) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        el.textContent = Number(stats[type] || 0).toLocaleString("ru-RU");
+        el.dataset.statState = "ready";
+      }
+    } catch (error) {
+      for (const id of Object.values(ids)) {
+        const el = document.getElementById(id);
+        if (el) { el.textContent = "—"; el.dataset.statState = "unavailable"; }
+      }
+      console.warn("Public visit stats:", error);
+    }
   }
 
   function visitorId() {
